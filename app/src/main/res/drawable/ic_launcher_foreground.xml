@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft glow -->
+    <path
+        android:fillColor="#33FFB347"
+        android:pathData="M54,32a30,30 0 1,1 0,60a30,30 0 1,1 0,-60z" />
+    <!-- Rising sun -->
+    <path
+        android:fillColor="#FFFFC46B"
+        android:pathData="M54,42a20,20 0 1,1 0,40a20,20 0 1,1 0,-40z" />
+    <path
+        android:fillColor="#FFFFF1C9"
+        android:pathData="M49,47a8,8 0 1,1 0,16a8,8 0 1,1 0,-16z" />
+    <!-- Horizon -->
+    <path
+        android:fillColor="#FF0B1030"
+        android:pathData="M0,64h108v44h-108z" />
+    <path
+        android:fillColor="#FFFF8A65"
+        android:pathData="M26,64h56v3h-56z" />
+</vector>
