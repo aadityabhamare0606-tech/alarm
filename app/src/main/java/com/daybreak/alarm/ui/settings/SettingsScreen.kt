@@ -46,6 +46,7 @@ import com.daybreak.alarm.ads.Ads
 import com.daybreak.alarm.data.ALL_CATEGORIES
 import com.daybreak.alarm.data.categoryLabel
 import com.daybreak.alarm.ui.components.GhostButton
+import com.daybreak.alarm.ui.components.PrimaryButton
 import com.daybreak.alarm.ui.components.Glyph
 import com.daybreak.alarm.ui.components.IconCircle
 import com.daybreak.alarm.ui.components.LivingSky
@@ -62,7 +63,7 @@ import java.time.ZoneId
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onSetup: () -> Unit) {
     val ctx = LocalContext.current
     val settings by Graph.settings.settings.collectAsState()
 
@@ -111,6 +112,10 @@ fun SettingsScreen(onBack: () -> Unit) {
 
             // Will it ring?
             Spacer(Modifier.height(24.dp))
+            if (checks.any { !it.ok }) {
+                PrimaryButton("Allow all", Modifier.fillMaxWidth()) { onSetup() }
+                Spacer(Modifier.height(12.dp))
+            }
             Column(
                 Modifier
                     .fillMaxWidth()

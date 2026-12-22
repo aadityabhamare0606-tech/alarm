@@ -100,7 +100,14 @@ fun reliabilityChecks(ctx: Context): List<Check> {
             ok = pm.isIgnoringBatteryOptimizations(pkg),
             critical = false,
         ) { c ->
-            open(c, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            // One-tap "Allow" dialog; falls back to the full list if a phone doesn't support it.
+            val ok = runCatching {
+                c.startActivity(
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$pkg"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }.isSuccess
+            if (!ok) open(c, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         },
     ) + extra
 }

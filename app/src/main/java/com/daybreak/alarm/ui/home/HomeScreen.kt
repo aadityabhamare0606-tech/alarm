@@ -79,6 +79,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenSleep: () -> Unit,
+    onFix: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val alarms by Graph.alarms.alarms.collectAsState()
@@ -114,7 +115,7 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.weight(1f))
                 if (issues > 0) {
-                    Chip("⚠ Fix", Palette.Rose, onClick = onOpenSettings)
+                    Chip("⚠ Fix", Palette.Rose, onClick = onFix)
                     Spacer(Modifier.width(10.dp))
                 }
                 IconCircle(Glyph.MOON, active = sleeping != null, onClick = onOpenSleep)
