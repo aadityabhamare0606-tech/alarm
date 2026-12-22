@@ -151,6 +151,7 @@ fun HomeScreen(
                 }
             }
 
+            TodayCard(settings.why, records)
             PlanCard(plan, onOpenPlan)
             Spacer(Modifier.height(12.dp))
 
@@ -288,6 +289,38 @@ private fun ReminderRow(r: Alarm, now: Long, onToggle: (Boolean) -> Unit, onClic
         }
         GlowSwitch(r.enabled, onToggle)
     }
+}
+
+/** After you wake up: did you use your morning for your reason? One tap to tick it. */
+@Composable
+private fun TodayCard(why: String, records: List<com.daybreak.alarm.data.WakeRecord>) {
+    val today = LocalDate.now().toEpochDay()
+    if (why.isBlank() || records.none { it.day == today }) return
+    val wins by Graph.stats.wins.collectAsState()
+    val done = today in wins
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(26.dp))
+            .bounceClick { Graph.stats.toggleWin(today) }
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .background(if (done) Palette.Mint else Color.White.copy(alpha = 0.1f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (done) Text("✓", color = Color(0xFF0B2A1C), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text("Today: $why", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(if (done) "Done" else "Tap when done", color = Palette.TextDim, fontSize = 13.sp)
+        }
+        if (wins.isNotEmpty()) Text("✓ ${wins.size}", color = Palette.Mint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+    }
+    Spacer(Modifier.height(12.dp))
 }
 
 /** Early Riser: progress when running, a one-line invitation when not. */

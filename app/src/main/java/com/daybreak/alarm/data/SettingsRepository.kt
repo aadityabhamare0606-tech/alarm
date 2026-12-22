@@ -33,6 +33,8 @@ data class Settings(
     val dailyDoneDay: Long = -1L,
     /** The user's reason to get up, shown on the alarm screen. */
     val why: String = "",
+    /** When you used to wake up before Daybreak, minutes after midnight (-1 = not set). */
+    val baselineMin: Int = -1,
 )
 
 class SettingsRepository(context: Context) {
@@ -53,6 +55,7 @@ class SettingsRepository(context: Context) {
         wakeCheckMin = prefs.getInt("checkMin", 3),
         dailyDoneDay = prefs.getLong("dailyDone", -1L),
         why = prefs.getString("why", "") ?: "",
+        baselineMin = prefs.getInt("baseline", -1),
     )
 
     @Synchronized
@@ -69,6 +72,7 @@ class SettingsRepository(context: Context) {
             .putInt("checkMin", n.wakeCheckMin)
             .putLong("dailyDone", n.dailyDoneDay)
             .putString("why", n.why)
+            .putInt("baseline", n.baselineMin)
             .apply()
         _settings.value = n
     }

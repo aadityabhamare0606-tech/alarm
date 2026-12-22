@@ -70,6 +70,17 @@ class StatsRepository(private val context: Context) {
     private val _records = MutableStateFlow(load())
     val records: StateFlow<List<WakeRecord>> = _records
 
+    /** Days you ticked "done" for your reason to wake up. */
+    private val _wins = MutableStateFlow(prefs.getStringSet("wins", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet())
+    val wins: StateFlow<Set<Long>> = _wins
+
+    @Synchronized
+    fun toggleWin(day: Long) {
+        val next = if (day in _wins.value) _wins.value - day else _wins.value + day
+        prefs.edit().putStringSet("wins", next.map { it.toString() }.toSet()).apply()
+        _wins.value = next
+    }
+
     private fun load(): List<WakeRecord> {
         val raw = prefs.getString("records", null) ?: return emptyList()
         return runCatching {

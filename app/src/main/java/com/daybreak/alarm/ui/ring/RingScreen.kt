@@ -362,6 +362,7 @@ private fun RingingContent(
             Text(label, color = Palette.TextDim, fontSize = 20.sp)
         }
         val why = remember { com.daybreak.alarm.Graph.settings.settings.value.why }
+        val personal = remember { personalLine() }
         if (why.isNotBlank()) {
             Spacer(Modifier.height(20.dp))
             Text(
@@ -372,6 +373,10 @@ private fun RingingContent(
                 textAlign = TextAlign.Center,
                 lineHeight = 30.sp,
             )
+        }
+        if (personal != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(personal, color = Palette.TextDim, fontSize = 15.sp, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.weight(1f))
@@ -640,6 +645,11 @@ private fun MorningContent(
         }
 
         if (result != null) {
+            Spacer(Modifier.height(24.dp))
+            TimeWonBlock()
+        }
+
+        if (result != null) {
             Spacer(Modifier.height(28.dp))
             Text("🔥", fontSize = 48.sp)
             Text("$streak", fontSize = 80.sp, fontWeight = FontWeight.Thin, color = Palette.Glow)
@@ -680,5 +690,63 @@ private fun MorningContent(
         Spacer(Modifier.height(8.dp))
         AdBanner()
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+
+/** A fact from your own mornings, not a quote. Null when there is nothing true to say yet. */
+private fun personalLine(): String? {
+    val today = java.time.LocalDate.now().toEpochDay()
+    val s = Graph.settings.settings.value
+    val records = Graph.stats.records.value
+    val wins = Graph.stats.wins.value
+    val streak = streakOf(records, today)
+    val month = com.daybreak.alarm.data.TimeWon.thisMonth(records, s.baselineMin)
+    return when {
+        s.why.isNotBlank() && (today - 1) in wins -> "Yesterday you did it. Again today?"
+        streak >= 2 -> "🔥 $streak days in a row. Don't break it."
+        month >= 60 -> "${com.daybreak.alarm.data.TimeWon.format(month)} won this month"
+        else -> null
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TimeWonBlock() {
+    val settings by Graph.settings.settings.collectAsState()
+    val records by Graph.stats.records.collectAsState()
+    val ctx = LocalContext.current
+    if (settings.baselineMin < 0) {
+        // One tap, asked once: lets us show real time won from tomorrow.
+        Text("Before Daybreak, you woke up at…", color = Palette.TextDim, fontSize = 15.sp)
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            listOf(7 * 60, 7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60, 10 * 60).forEach { m ->
+                com.daybreak.alarm.ui.components.Pill(formatClock(ctx, java.time.LocalTime.of(m / 60, m % 60)), false) {
+                    Graph.settings.update { it.copy(baselineMin = m) }
+                }
+            }
+        }
+        return
+    }
+    val won = com.daybreak.alarm.data.TimeWon
+    val todayMin = won.gained(won.wokeMinute(System.currentTimeMillis()), settings.baselineMin)
+    val month = won.thisMonth(records, settings.baselineMin)
+    if (todayMin > 0) {
+        Text("+${won.format(todayMin)}", fontSize = 52.sp, fontWeight = FontWeight.Thin, color = Palette.Amber)
+        Text("won today", color = Palette.TextDim, fontSize = 15.sp)
+    }
+    if (month > 0) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            listOfNotNull("${won.format(month)} this month", won.worth(month, settings.why)).joinToString("  "),
+            color = Palette.Text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }

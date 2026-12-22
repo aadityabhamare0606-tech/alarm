@@ -172,7 +172,7 @@ private fun PlanSetup(onBack: () -> Unit) {
                     mission = Mission.QUESTION,
                 ),
             )
-            Graph.settings.update { it.copy(why = why.trim()) }
+            Graph.settings.update { it.copy(why = why.trim(), baselineMin = nowMin) }
             Graph.plan.save(draft)
             Graph.plan.sync(Graph.alarms)
             android.widget.Toast.makeText(ctx, "Day 1 · ${formatClock(ctx, t)}", android.widget.Toast.LENGTH_SHORT).show()

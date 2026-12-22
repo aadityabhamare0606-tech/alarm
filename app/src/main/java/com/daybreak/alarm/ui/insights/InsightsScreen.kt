@@ -101,6 +101,8 @@ fun InsightsScreen(onBack: () -> Unit) {
                 Text("Best $best", color = Palette.TextDim, fontSize = 13.sp)
             }
 
+            WonCard()
+
             Spacer(Modifier.height(14.dp))
             Column(
                 Modifier
@@ -206,5 +208,40 @@ private fun Tile(value: String, caption: String, modifier: Modifier = Modifier) 
     ) {
         Text(value, color = Palette.Text, fontSize = 26.sp, fontWeight = FontWeight.Light)
         Text(caption, color = Palette.TextDim, fontSize = 13.sp)
+    }
+}
+
+
+/** Time won + mornings used: the progress that matters, in your own numbers. */
+@Composable
+private fun WonCard() {
+    val settings by com.daybreak.alarm.Graph.settings.settings.collectAsState()
+    val records by com.daybreak.alarm.Graph.stats.records.collectAsState()
+    val wins by com.daybreak.alarm.Graph.stats.wins.collectAsState()
+    val won = com.daybreak.alarm.data.TimeWon
+    val total = won.total(records, settings.baselineMin)
+    if (total <= 0 && wins.isEmpty()) return
+    Spacer(Modifier.height(14.dp))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .glass()
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("⏱ ${won.format(total)}", color = Palette.Amber, fontSize = 28.sp, fontWeight = FontWeight.Light)
+            Text(
+                listOfNotNull("won", won.worth(total, settings.why)).joinToString(" "),
+                color = Palette.TextDim,
+                fontSize = 13.sp,
+            )
+        }
+        if (wins.isNotEmpty()) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text("✓ ${wins.size}", color = Palette.Mint, fontSize = 28.sp, fontWeight = FontWeight.Light)
+                Text(settings.why.ifBlank { "mornings used" }, color = Palette.TextDim, fontSize = 13.sp)
+            }
+        }
     }
 }
