@@ -25,6 +25,8 @@ object Kind {
     const val TEST = 4
     const val BEDTIME = 5
     const val CONFIRM = 6
+    /** Safety net: rings 3 minutes later if the real alarm never started. */
+    const val BACKUP = 7
 }
 
 object AlarmScheduler {
@@ -73,6 +75,12 @@ object AlarmScheduler {
         val at = nextTrigger(alarm, fromMs) ?: return
         setClock(ctx, at, firePi(ctx, alarm.id, Kind.ALARM))
     }
+
+    /** Arm the safety net for an alarm that is firing right now. */
+    fun scheduleBackup(ctx: Context, id: Int) =
+        setClock(ctx, System.currentTimeMillis() + 3 * 60_000L, firePi(ctx, id, Kind.BACKUP))
+
+    fun cancelBackup(ctx: Context, id: Int) = manager(ctx).cancel(firePi(ctx, id, Kind.BACKUP))
 
     fun cancel(ctx: Context, id: Int) {
         val m = manager(ctx)

@@ -8,6 +8,12 @@ import com.daybreak.alarm.Graph
 
 class AlarmReceiver : BroadcastReceiver() {
 
+    /** Start the ringing service; if the phone blocks it, ring through a loud notification instead. */
+    private fun startOrFallback(context: Context, id: Int, kind: Int) {
+        val ok = runCatching { AlarmService.start(context, id, kind) }.isSuccess
+        if (!ok) Notifications.showBackupRing(context, id)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.getIntExtra(EXTRA_ID, -1)
         when (intent.action) {
@@ -22,6 +28,13 @@ class AlarmReceiver : BroadcastReceiver() {
                 Kind.CHECK -> {
                     Notifications.showWakeCheck(context, id)
                     AlarmScheduler.scheduleRecheck(context, id)
+                }
+
+                Kind.BACKUP -> {
+                    // Only ring if the real alarm never managed to start.
+                    if (RingLog.rang(context, id) < RingLog.fired(context, id)) {
+                        startOrFallback(context, id, Kind.BACKUP)
+                    }
                 }
 
                 else -> {
@@ -41,7 +54,11 @@ class AlarmReceiver : BroadcastReceiver() {
                     if (kind == Kind.RECHECK) {
                         NotificationManagerCompat.from(context).cancel(Notifications.CHECK_ID)
                     }
-                    AlarmService.start(context, id, kind)
+                    if (kind == Kind.ALARM || kind == Kind.SNOOZE) {
+                        RingLog.markFired(context, id)
+                        AlarmScheduler.scheduleBackup(context, id)
+                    }
+                    startOrFallback(context, id, kind)
                 }
             }
         }

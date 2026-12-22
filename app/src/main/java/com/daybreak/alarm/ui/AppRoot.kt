@@ -26,9 +26,10 @@ import com.daybreak.alarm.ui.settings.criticalIssueCount
 import androidx.compose.ui.platform.LocalContext
 import android.content.Context
 import com.daybreak.alarm.ui.sleep.SleepScreen
+import com.daybreak.alarm.ui.plan.PlanScreen
 import com.daybreak.alarm.ui.theme.Palette
 
-/** 0 = home, 1 = streak, 2 = settings, 3 = sleep, 4 = setup. Edit sits on top of home. */
+/** 0 = home, 1 = streak, 2 = settings, 3 = sleep, 4 = setup, 5 = early riser. Edit sits on top of home. */
 private data class Screen(val page: Int, val edit: Alarm? = null, val isNew: Boolean = false)
 
 @Composable
@@ -60,10 +61,12 @@ fun AppRoot() {
                 s.page == 2 -> SettingsScreen(onBack = home, onSetup = { screen = Screen(4) })
                 s.page == 3 -> SleepScreen(onBack = home)
                 s.page == 4 -> SetupScreen(onDone = home)
+                s.page == 5 -> PlanScreen(onBack = home)
                 else -> HomeScreen(
                     onEdit = { alarm, isNew -> screen = Screen(0, alarm, isNew) },
                     onOpenSettings = { screen = Screen(2) },
                     onFix = { screen = Screen(4) },
+                    onOpenPlan = { screen = Screen(5) },
                     onOpenStreak = { screen = Screen(1) },
                     onOpenSleep = { screen = Screen(3) },
                 )

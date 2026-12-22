@@ -31,6 +31,8 @@ data class Settings(
     val wakeCheckMin: Int = 3,
     /** Epoch day of the last time the shared Daily Question was answered. */
     val dailyDoneDay: Long = -1L,
+    /** The user's reason to get up, shown on the alarm screen. */
+    val why: String = "",
 )
 
 class SettingsRepository(context: Context) {
@@ -50,6 +52,7 @@ class SettingsRepository(context: Context) {
         sleepGoalMin = prefs.getInt("sleepGoal", 480),
         wakeCheckMin = prefs.getInt("checkMin", 3),
         dailyDoneDay = prefs.getLong("dailyDone", -1L),
+        why = prefs.getString("why", "") ?: "",
     )
 
     @Synchronized
@@ -65,6 +68,7 @@ class SettingsRepository(context: Context) {
             .putInt("sleepGoal", n.sleepGoalMin)
             .putInt("checkMin", n.wakeCheckMin)
             .putLong("dailyDone", n.dailyDoneDay)
+            .putString("why", n.why)
             .apply()
         _settings.value = n
     }

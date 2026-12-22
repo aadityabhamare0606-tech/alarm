@@ -80,6 +80,7 @@ fun HomeScreen(
     onOpenStreak: () -> Unit,
     onOpenSleep: () -> Unit,
     onFix: () -> Unit,
+    onOpenPlan: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val alarms by Graph.alarms.alarms.collectAsState()
@@ -88,6 +89,7 @@ fun HomeScreen(
     val now by rememberNow(15_000L)
     val tilt by rememberTilt(settings.motion)
     val sleeping by SleepSoundService.state.collectAsState()
+    val plan by Graph.plan.plan.collectAsState()
     var menuOpen by remember { mutableStateOf(false) }
 
     val next = remember(alarms, now, settings.pauseUntil) { AlarmScheduler.nextWake(alarms, now) }
@@ -148,6 +150,9 @@ fun HomeScreen(
                     Text("Paused", color = Palette.Rose, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+
+            PlanCard(plan, onOpenPlan)
+            Spacer(Modifier.height(12.dp))
 
             alarms.filter { !it.reminder }.forEach { a ->
                 AlarmRow(a, onToggle = { on -> Graph.alarms.setEnabled(a, on) }, onClick = { onEdit(a, false) })
@@ -282,6 +287,62 @@ private fun ReminderRow(r: Alarm, now: Long, onToggle: (Boolean) -> Unit, onClic
             Text(whenText, color = Palette.TextDim, fontSize = 13.sp)
         }
         GlowSwitch(r.enabled, onToggle)
+    }
+}
+
+/** Early Riser: progress when running, a one-line invitation when not. */
+@Composable
+private fun PlanCard(plan: com.daybreak.alarm.data.RiserPlan?, onClick: () -> Unit) {
+    val today = LocalDate.now().toEpochDay()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.horizontalGradient(listOf(Palette.Amber.copy(alpha = 0.28f), Palette.Peach.copy(alpha = 0.12f))),
+                RoundedCornerShape(26.dp),
+            )
+            .glass(RoundedCornerShape(26.dp))
+            .bounceClick(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (plan == null) {
+            Text("🌅", fontSize = 28.sp)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text("Wake up earlier", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text("21-day plan", color = Palette.TextDim, fontSize = 13.sp)
+            }
+            Text("Start", color = Palette.Amber, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        } else {
+            val started = today >= plan.startDay
+            val progress = if (plan.isDone(today)) 1f else plan.progress(today)
+            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val sw = 5.dp.toPx()
+                    drawArc(Color.White.copy(alpha = 0.15f), 0f, 360f, false,
+                        topLeft = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2),
+                        size = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+                    drawArc(Palette.Amber, -90f, 360f * progress.coerceAtLeast(0.03f), false,
+                        topLeft = androidx.compose.ui.geometry.Offset(sw / 2, sw / 2),
+                        size = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                }
+                Text("🌅", fontSize = 18.sp)
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(
+                    when {
+                        plan.isDone(today) -> "Plan complete 🎉"
+                        started -> "Day ${plan.dayNumber(today)} of ${com.daybreak.alarm.data.RiserPlan.DAYS}"
+                        else -> "Starts tomorrow"
+                    },
+                    color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                )
+                val goal = java.time.LocalTime.of(plan.goalMin / 60, plan.goalMin % 60)
+                Text("Goal ${formatClock(LocalContext.current, goal)}", color = Palette.TextDim, fontSize = 13.sp)
+            }
+        }
     }
 }
 

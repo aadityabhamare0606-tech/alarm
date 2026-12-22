@@ -28,7 +28,9 @@ class MainActivity : ComponentActivity() {
         )
 
         // Self-heal: make sure every enabled alarm is registered with the system.
+        Graph.plan.sync(Graph.alarms)
         Graph.alarms.rescheduleAll()
+        androidx.core.app.NotificationManagerCompat.from(this).cancel(com.daybreak.alarm.alarm.Notifications.BACKUP_ID)
         Ads.gatherConsentAndInit(this)
 
         setContent {

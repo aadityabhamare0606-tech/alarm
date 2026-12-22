@@ -292,6 +292,13 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
 
                 Phase.MORNING -> MorningContent(
                     note = note,
+                    planText = remember {
+                        val p = Graph.plan.plan.value
+                        val today = java.time.LocalDate.now().toEpochDay()
+                        if (p != null && p.alarmId == alarmId) {
+                            if (p.isDone(today)) "🌅 Plan complete!" else "🌅 Day ${p.dayNumber(today)} of ${com.daybreak.alarm.data.RiserPlan.DAYS} done"
+                        } else null
+                    },
                     wakeCheckNote = when {
                         alarm == null || !alarm.wakeCheck || alarm.oneShot || startKind == Kind.RECHECK -> null
                         startKind == Kind.TEST -> "Wake check in 30 sec"
@@ -354,9 +361,21 @@ private fun RingingContent(
         if (label.isNotBlank()) {
             Text(label, color = Palette.TextDim, fontSize = 20.sp)
         }
+        val why = remember { com.daybreak.alarm.Graph.settings.settings.value.why }
+        if (why.isNotBlank()) {
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "“$why”",
+                color = Palette.Glow,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                lineHeight = 30.sp,
+            )
+        }
 
         Spacer(Modifier.weight(1f))
-        Canvas(Modifier.size(220.dp)) {
+        Canvas(Modifier.size(200.dp)) {
             val r = size.minDimension / 2f * 0.55f * s
             val c = Offset(size.width / 2f, size.height / 2f)
             drawCircle(
@@ -555,6 +574,7 @@ private fun OptionButton(text: String, state: OptionState, onClick: () -> Unit) 
 @Composable
 private fun MorningContent(
     note: String,
+    planText: String?,
     wakeCheckNote: String?,
     result: MorningResult?,
     fact: String,
@@ -604,6 +624,19 @@ private fun MorningContent(
                     modifier = Modifier.padding(start = 14.dp),
                 )
             }
+        }
+
+        if (planText != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                planText,
+                color = Palette.Text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .background(Palette.Amber.copy(alpha = 0.22f), RoundedCornerShape(20.dp))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
 
         if (result != null) {

@@ -33,6 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -176,6 +178,33 @@ fun SettingsScreen(onBack: () -> Unit, onSetup: () -> Unit) {
                 val a = Graph.alarms.createNap(1)
                 Graph.alarms.upsert(a.copy(label = "Test", mission = com.daybreak.alarm.data.Mission.QUESTION))
                 Toast.makeText(ctx, "Rings in 1 min", Toast.LENGTH_SHORT).show()
+            }
+
+            // Your reason to get up, shown on the alarm screen
+            Spacer(Modifier.height(24.dp))
+            SectionLabel("Your why")
+            Spacer(Modifier.height(10.dp))
+            var why by remember { mutableStateOf(settings.why) }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .glass(RoundedCornerShape(18.dp))
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                if (why.isEmpty()) Text("Gym before work, crack my exam…", color = Palette.TextFaint, fontSize = 16.sp)
+                androidx.compose.foundation.text.BasicTextField(
+                    value = why,
+                    onValueChange = { v ->
+                        if (v.length <= 40) {
+                            why = v
+                            Graph.settings.update { it.copy(why = v.trim()) }
+                        }
+                    },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Palette.Text, fontSize = 16.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.Amber),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             // Sound & feel

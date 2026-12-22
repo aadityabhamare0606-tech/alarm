@@ -16,6 +16,8 @@ object Graph {
         private set
     lateinit var questions: QuestionBank
         private set
+    lateinit var plan: com.daybreak.alarm.data.PlanRepository
+        private set
 
     /** False right after a reboot until the user enters their PIN. */
     fun isUnlocked(context: Context): Boolean =
@@ -27,7 +29,7 @@ object Graph {
         // phone is unlocked (Samsung's night-time auto restart, OTA updates). Move old data once.
         if (isUnlocked(app)) {
             val de = app.createDeviceProtectedStorageContext()
-            listOf("alarms", "settings", "stats", "ring", "sleep").forEach { name ->
+            listOf("alarms", "settings", "stats", "ring", "sleep", "plan", "ringlog", "setup").forEach { name ->
                 runCatching { de.moveSharedPreferencesFrom(app, name) }
             }
         }
@@ -35,5 +37,6 @@ object Graph {
         alarms = AlarmRepository(app)
         stats = StatsRepository(app)
         questions = QuestionBank(app)
+        plan = com.daybreak.alarm.data.PlanRepository(app)
     }
 }

@@ -133,6 +133,8 @@ class AlarmService : Service() {
         SleepSoundService.stop(this) // never keep rain playing over an alarm
         currentId = id
         currentKind = kind
+        RingLog.markRang(this, id)
+        AlarmScheduler.cancelBackup(this, id)
         startedAt = System.currentTimeMillis()
         quietUntil = 0L
         escalated = false
@@ -197,6 +199,7 @@ class AlarmService : Service() {
         val kind = currentKind
         stopOutputs()
         _ringing.value = null
+        runCatching { Graph.plan.sync(Graph.alarms) } // Early Riser: move to tomorrow's time
         if (id != -1) {
             setSnoozes(this, id, 0)
             val alarm = Graph.alarms.get(id)

@@ -22,6 +22,8 @@ object Notifications {
     const val RING_CHANNEL = "ring"
     const val CHECK_CHANNEL = "wake_check"
     const val INFO_CHANNEL = "info"
+    const val BACKUP_CHANNEL = "backup"
+    const val BACKUP_ID = 1005
 
     const val RING_ID = 1001
     const val CHECK_ID = 1002
@@ -44,7 +46,22 @@ object Notifications {
         val info = NotificationChannel(INFO_CHANNEL, "Bedtime & reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Bedtime nudges and missed alarms"
         }
-        nm.createNotificationChannels(listOf(ring, check, info))
+        // Used only if the ringing service can't start: the notification itself plays the alarm sound.
+        val backup = NotificationChannel(BACKUP_CHANNEL, "Backup alarm", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Rings if the main alarm could not start"
+            setSound(
+                android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 800, 400, 800, 400, 800)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setBypassDnd(true)
+        }
+        nm.createNotificationChannels(listOf(ring, check, info, backup))
     }
 
     fun canPost(ctx: Context): Boolean =
@@ -102,6 +119,30 @@ object Notifications {
     }
 
     @SuppressLint("MissingPermission")
+    /** Loud notification that plays the alarm sound by itself and opens the alarm screen. */
+    fun showBackupRing(ctx: Context, alarmId: Int) {
+        if (!canPost(ctx)) return
+        val label = Graph.alarms.get(alarmId)?.label?.ifBlank { null } ?: formatClock(ctx, System.currentTimeMillis())
+        val open = PendingIntent.getActivity(
+            ctx, 7_000 + alarmId,
+            Intent(ctx, com.daybreak.alarm.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(ctx, BACKUP_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_sun)
+            .setColor(0xFFFFB347.toInt())
+            .setContentTitle(label)
+            .setContentText("Wake up")
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setFullScreenIntent(open, true)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        n.flags = n.flags or android.app.Notification.FLAG_INSISTENT // repeat sound until opened
+        NotificationManagerCompat.from(ctx).notify(BACKUP_ID, n)
+    }
+
     fun showMissed(ctx: Context, label: String) {
         if (!canPost(ctx)) return
         val n = NotificationCompat.Builder(ctx, INFO_CHANNEL)

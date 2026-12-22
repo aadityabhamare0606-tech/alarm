@@ -11,6 +11,7 @@ import com.daybreak.alarm.Graph
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        Graph.plan.sync(Graph.alarms)
         Graph.alarms.rescheduleAll()
     }
 }
