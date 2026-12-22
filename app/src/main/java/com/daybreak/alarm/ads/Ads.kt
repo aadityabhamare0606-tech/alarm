@@ -33,7 +33,8 @@ object Ads {
     private val started = AtomicBoolean(false)
 
     fun canRequestAds(ctx: Context): Boolean =
-        UserMessagingPlatform.getConsentInformation(ctx).canRequestAds()
+        com.daybreak.alarm.Graph.isUnlocked(ctx) &&
+            runCatching { UserMessagingPlatform.getConsentInformation(ctx).canRequestAds() }.getOrDefault(false)
 
     /** Call once from the main activity: asks for consent where the law requires it, then starts ads. */
     fun gatherConsentAndInit(activity: Activity) {

@@ -66,7 +66,7 @@ fun bestStreakOf(records: List<WakeRecord>): Int {
 
 class StatsRepository(private val context: Context) {
 
-    private val prefs = context.getSharedPreferences("stats", Context.MODE_PRIVATE)
+    private val prefs = context.createDeviceProtectedStorageContext().getSharedPreferences("stats", Context.MODE_PRIVATE)
     private val _records = MutableStateFlow(load())
     val records: StateFlow<List<WakeRecord>> = _records
 

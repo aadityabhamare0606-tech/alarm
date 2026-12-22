@@ -28,6 +28,43 @@ fun reliabilityChecks(ctx: Context): List<Check> {
         nm?.canUseFullScreenIntent() ?: true
     } else true
 
+    val prefs = ctx.createDeviceProtectedStorageContext().getSharedPreferences("setup", Context.MODE_PRIVATE)
+    val brand = brandKey()
+    val extra = mutableListOf<Check>()
+    if (brand in AUTOSTART.keys) {
+        extra += Check(
+            title = "Auto-start",
+            detail = "Lets alarms come back after a restart.",
+            ok = prefs.getBoolean("autostart", false),
+            critical = true,
+        ) { c ->
+            prefs.edit().putBoolean("autostart", true).apply()
+            openFirst(c, AUTOSTART.getValue(brand).map { (p, a) -> Intent().setClassName(p, a) })
+        }
+    }
+    if (brand == "xiaomi") {
+        // MIUI / HyperOS hide two key switches under "Other permissions".
+        extra += Check(
+            title = "Pop-ups & lock screen",
+            detail = "Shows the alarm screen while the phone is locked.",
+            ok = prefs.getBoolean("miui_popup", false),
+            critical = true,
+        ) { c ->
+            prefs.edit().putBoolean("miui_popup", true).apply()
+            openFirst(
+                c,
+                listOf(
+                    Intent("miui.intent.action.APP_PERM_EDITOR")
+                        .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                        .putExtra("extra_pkgname", pkg),
+                    Intent("miui.intent.action.APP_PERM_EDITOR")
+                        .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.AppPermissionsEditorActivity")
+                        .putExtra("extra_pkgname", pkg),
+                ),
+            )
+        }
+    }
+
     return listOf(
         Check(
             title = "Notifications",
@@ -65,7 +102,58 @@ fun reliabilityChecks(ctx: Context): List<Check> {
         ) { c ->
             open(c, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         },
-    )
+    ) + extra
+}
+
+/** Phone makers that block apps from starting in the background unless the user allows it. */
+private val AUTOSTART: Map<String, List<Pair<String, String>>> = mapOf(
+    "xiaomi" to listOf(
+        "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+    ),
+    "oppo" to listOf(
+        "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+        "com.coloros.safecenter" to "com.coloros.safecenter.startupapp.StartupAppListActivity",
+        "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+        "com.coloros.safecenter" to "com.coloros.privacypermissionsentry.PermissionTopActivity",
+    ),
+    "vivo" to listOf(
+        "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+        "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
+        "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
+    ),
+    "huawei" to listOf(
+        "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+        "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
+        "com.hihonor.systemmanager" to "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+    ),
+    "oneplus" to listOf(
+        "com.oneplus.security" to "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity",
+    ),
+    "asus" to listOf(
+        "com.asus.mobilemanager" to "com.asus.mobilemanager.autostart.AutoStartActivity",
+    ),
+)
+
+private fun brandKey(): String {
+    val m = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+    return when {
+        "xiaomi" in m || "redmi" in m || "poco" in m -> "xiaomi"
+        "oppo" in m || "realme" in m -> "oppo"
+        "vivo" in m || "iqoo" in m -> "vivo"
+        "huawei" in m || "honor" in m -> "huawei"
+        "oneplus" in m -> "oneplus"
+        "asus" in m -> "asus"
+        else -> ""
+    }
+}
+
+/** Try each brand screen in turn; fall back to the app's own settings page. */
+private fun openFirst(ctx: Context, intents: List<Intent>) {
+    for (i in intents) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { ctx.startActivity(i) }.isSuccess) return
+    }
+    open(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
 }
 
 fun criticalIssueCount(ctx: Context): Int = reliabilityChecks(ctx).count { it.critical && !it.ok }

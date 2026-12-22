@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 /** Stores alarms as JSON in SharedPreferences and keeps the system schedule in sync. */
 class AlarmRepository(private val context: Context) {
 
-    private val prefs = context.getSharedPreferences("alarms", Context.MODE_PRIVATE)
+    private val prefs = context.createDeviceProtectedStorageContext().getSharedPreferences("alarms", Context.MODE_PRIVATE)
     private val _alarms = MutableStateFlow(load())
     val alarms: StateFlow<List<Alarm>> = _alarms
 

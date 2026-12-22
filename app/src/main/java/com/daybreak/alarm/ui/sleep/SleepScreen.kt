@@ -61,7 +61,7 @@ private val TIMERS = listOf(15 to "15m", 30 to "30m", 60 to "1h", 0 to "∞")
 @Composable
 fun SleepScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val prefs = remember { ctx.getSharedPreferences("sleep", Context.MODE_PRIVATE) }
+    val prefs = remember { ctx.createDeviceProtectedStorageContext().getSharedPreferences("sleep", Context.MODE_PRIVATE) }
     val playing by SleepSoundService.state.collectAsState()
     val alarms by Graph.alarms.alarms.collectAsState()
     val now by rememberNow(1_000L)

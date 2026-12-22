@@ -635,7 +635,7 @@ private fun MorningContent(
 
         Spacer(Modifier.height(32.dp))
         PrimaryButton("Done", Modifier.fillMaxWidth(), onClick = onDone)
-        if (result != null) Text(
+        if (result != null && com.daybreak.alarm.Graph.isUnlocked(LocalContext.current)) Text(
             "Share",
             color = Palette.TextDim,
             fontSize = 15.sp,

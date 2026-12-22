@@ -62,10 +62,10 @@ class AlarmService : Service() {
         }
 
         fun snoozesUsed(ctx: Context, id: Int): Int =
-            ctx.getSharedPreferences("ring", Context.MODE_PRIVATE).getInt("snz_$id", 0)
+            ctx.createDeviceProtectedStorageContext().getSharedPreferences("ring", Context.MODE_PRIVATE).getInt("snz_$id", 0)
 
         private fun setSnoozes(ctx: Context, id: Int, value: Int) {
-            ctx.getSharedPreferences("ring", Context.MODE_PRIVATE).edit().putInt("snz_$id", value).apply()
+            ctx.createDeviceProtectedStorageContext().getSharedPreferences("ring", Context.MODE_PRIVATE).edit().putInt("snz_$id", value).apply()
         }
     }
 

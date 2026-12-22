@@ -59,5 +59,11 @@ private val typography = Typography(
 
 @Composable
 fun DaybreakTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, typography = typography, content = content)
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceIn(0.85f, 1.25f)),
+    ) {
+        MaterialTheme(colorScheme = colors, typography = typography, content = content)
+    }
 }
