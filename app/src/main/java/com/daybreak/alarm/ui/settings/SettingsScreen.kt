@@ -46,6 +46,8 @@ import com.daybreak.alarm.ads.Ads
 import com.daybreak.alarm.data.ALL_CATEGORIES
 import com.daybreak.alarm.data.categoryLabel
 import com.daybreak.alarm.ui.components.GhostButton
+import com.daybreak.alarm.ui.components.Glyph
+import com.daybreak.alarm.ui.components.IconCircle
 import com.daybreak.alarm.ui.components.LivingSky
 import com.daybreak.alarm.ui.components.Pill
 import com.daybreak.alarm.ui.components.SectionLabel
@@ -60,7 +62,7 @@ import java.time.ZoneId
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val settings by Graph.settings.settings.collectAsState()
 
@@ -83,8 +85,9 @@ fun SettingsScreen() {
     val soundName = remember(settings.soundUri) {
         val uri = settings.soundUri?.let { Uri.parse(it) }
             ?: RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_ALARM)
-        runCatching { RingtoneManager.getRingtone(ctx, uri)?.getTitle(ctx) }.getOrNull() ?: "Default alarm"
+        runCatching { RingtoneManager.getRingtone(ctx, uri)?.getTitle(ctx) }.getOrNull() ?: "Default"
     }
+    val paused = settings.pauseUntil > System.currentTimeMillis()
 
     Box(Modifier.fillMaxSize()) {
         LivingSky(Modifier.fillMaxSize(), dim = 0.35f)
@@ -95,22 +98,27 @@ fun SettingsScreen() {
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp),
         ) {
-            Spacer(Modifier.height(14.dp))
-            SectionLabel("Settings")
-            Text("Make sure it rings", style = MaterialTheme.typography.headlineMedium, color = Palette.Text)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(Glyph.BACK, onClick = onBack)
+                Text(
+                    "Settings",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Palette.Text,
+                    modifier = Modifier.padding(start = 16.dp),
+                )
+            }
 
-            // Reliability doctor
-            Spacer(Modifier.height(18.dp))
+            // Will it ring?
+            Spacer(Modifier.height(24.dp))
             Column(
                 Modifier
                     .fillMaxWidth()
                     .glass()
-                    .padding(18.dp),
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
             ) {
-                SectionLabel("Reliability check")
-                Spacer(Modifier.height(8.dp))
                 checks.forEach { c ->
-                    Row(Modifier.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
                                 .size(10.dp)
@@ -123,14 +131,14 @@ fun SettingsScreen() {
                                     CircleShape,
                                 ),
                         )
-                        Column(
-                            Modifier
+                        Text(
+                            c.title,
+                            color = Palette.Text,
+                            fontSize = 16.sp,
+                            modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = 12.dp),
-                        ) {
-                            Text(c.title, color = Palette.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                            Text(c.detail, color = Palette.TextDim, fontSize = 12.sp)
-                        }
+                                .padding(horizontal = 14.dp),
+                        )
                         if (!c.ok) {
                             Text(
                                 "Fix",
@@ -146,76 +154,27 @@ fun SettingsScreen() {
                         }
                     }
                 }
-                brandTip()?.let { (tip, slug) ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(tip, color = Palette.TextDim, fontSize = 13.sp)
+                brandTip()?.let { (_, slug) ->
                     Text(
-                        "See the full guide for your phone →",
+                        "Phone tips →",
                         color = Palette.Sky,
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .bounceClick { openUrl(ctx, "https://dontkillmyapp.com/$slug") }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 10.dp),
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                GhostButton("Ring a test alarm in 1 minute", Modifier.fillMaxWidth()) {
-                    val a = Graph.alarms.createNap(1)
-                    Graph.alarms.upsert(a.copy(label = "Test alarm", mission = com.daybreak.alarm.data.Mission.QUESTION))
-                    Toast.makeText(ctx, "Test alarm set. Lock your phone and wait.", Toast.LENGTH_LONG).show()
-                }
             }
-
-            // Vacation mode
-            Spacer(Modifier.height(24.dp))
-            SectionLabel("Vacation mode")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                if (settings.pauseUntil > System.currentTimeMillis()) {
-                    val d = java.time.Instant.ofEpochMilli(settings.pauseUntil).atZone(ZoneId.systemDefault()).toLocalDate()
-                    "Repeating alarms paused until ${d.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, ${formatClock(ctx, settings.pauseUntil)}"
-                } else {
-                    "Pause repeating alarms for holidays without turning each one off."
-                },
-                color = Palette.TextDim,
-                fontSize = 13.sp,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val paused = settings.pauseUntil > System.currentTimeMillis()
-                Pill("Off", !paused) { setPause(0) }
-                Pill("1 day", false) { setPause(1) }
-                Pill("3 days", false) { setPause(3) }
-                Pill("1 week", false) { setPause(7) }
+            Spacer(Modifier.height(12.dp))
+            GhostButton("Test in 1 min", Modifier.fillMaxWidth()) {
+                val a = Graph.alarms.createNap(1)
+                Graph.alarms.upsert(a.copy(label = "Test", mission = com.daybreak.alarm.data.Mission.QUESTION))
+                Toast.makeText(ctx, "Rings in 1 min", Toast.LENGTH_SHORT).show()
             }
-
-            // Questions
-            Spacer(Modifier.height(24.dp))
-            SectionLabel("Question topics")
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ALL_CATEGORIES.forEach { c ->
-                    val on = c in settings.categories
-                    Pill(categoryLabel(c), on) {
-                        Graph.settings.update { s ->
-                            val next = if (on) s.categories - c else s.categories + c
-                            s.copy(categories = next.ifEmpty { setOf(c) })
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "The shared Daily Question uses all topics, so everyone gets the same one.",
-                color = Palette.TextFaint,
-                fontSize = 12.sp,
-            )
 
             // Sound & feel
             Spacer(Modifier.height(24.dp))
-            SectionLabel("Sound & feel")
-            Spacer(Modifier.height(10.dp))
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -229,49 +188,49 @@ fun SettingsScreen() {
                             val current = settings.soundUri?.let { Uri.parse(it) }
                             val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
                                 .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                                .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Alarm sound")
+                                .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Sound")
                                 .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                                 .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                                 .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current)
                             runCatching { soundPicker.launch(intent) }
                         }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Alarm sound", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                        Text(soundName, color = Palette.TextDim, fontSize = 13.sp)
-                    }
-                    Text("Change", color = Palette.Amber, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Sound", color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Text(soundName, color = Palette.TextDim, fontSize = 14.sp, maxLines = 1)
                 }
-                ToggleRow("Gentle wake", "Volume rises slowly over 45 seconds", settings.gentleWake) { v ->
+                ToggleRow("Gentle start", null, settings.gentleWake) { v ->
                     Graph.settings.update { it.copy(gentleWake = v) }
                 }
-                ToggleRow("Bedtime nudge", "A reminder 30 minutes before you should sleep", settings.bedtimeNudge) { v ->
+                ToggleRow("Bedtime reminder", null, settings.bedtimeNudge) { v ->
                     Graph.settings.update { it.copy(bedtimeNudge = v) }
                     Graph.alarms.rescheduleAll()
                 }
-                ToggleRow("Motion effects", "Sky and orbit react when you tilt your phone", settings.motion) { v ->
+                ToggleRow("Motion", null, settings.motion) { v ->
                     Graph.settings.update { it.copy(motion = v) }
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
-            SectionLabel("Sleep goal")
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(420 to "7h", 450 to "7.5h", 480 to "8h", 540 to "9h").forEach { (m, t) ->
-                    Pill(t, settings.sleepGoalMin == m) {
-                        Graph.settings.update { it.copy(sleepGoalMin = m) }
-                        Graph.alarms.rescheduleAll()
+            Option("Pause alarms") {
+                Pill("Off", !paused) { setPause(0) }
+                Pill("1 day", false) { setPause(1) }
+                Pill("3 days", false) { setPause(3) }
+                Pill("1 week", false) { setPause(7) }
+            }
+
+            if (settings.bedtimeNudge) {
+                Option("Sleep goal") {
+                    listOf(420 to "7h", 450 to "7.5h", 480 to "8h", 540 to "9h").forEach { (m, t) ->
+                        Pill(t, settings.sleepGoalMin == m) {
+                            Graph.settings.update { it.copy(sleepGoalMin = m) }
+                            Graph.alarms.rescheduleAll()
+                        }
                     }
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
-            SectionLabel("Wake check delay")
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Option("Wake check after") {
                 listOf(2, 3, 5).forEach { m ->
                     Pill("$m min", settings.wakeCheckMin == m) {
                         Graph.settings.update { it.copy(wakeCheckMin = m) }
@@ -279,20 +238,38 @@ fun SettingsScreen() {
                 }
             }
 
-            // Privacy & about
             Spacer(Modifier.height(24.dp))
+            SectionLabel("Topics")
+            Spacer(Modifier.height(10.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ALL_CATEGORIES.forEach { c ->
+                    val on = c in settings.categories
+                    Pill(categoryLabel(c), on) {
+                        Graph.settings.update { s ->
+                            val next = if (on) s.categories - c else s.categories + c
+                            s.copy(categories = next.ifEmpty { setOf(c) })
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(28.dp))
             if (ctx is Activity && Ads.privacyOptionsRequired(ctx)) {
-                GhostButton("Ad privacy choices", Modifier.fillMaxWidth()) { Ads.showPrivacyOptions(ctx) }
+                GhostButton("Ad privacy", Modifier.fillMaxWidth()) { Ads.showPrivacyOptions(ctx) }
                 Spacer(Modifier.height(10.dp))
             }
-            Text(
-                "Daybreak ${BuildConfig.VERSION_NAME} · Today is day #${com.daybreak.alarm.data.dailyNumber(LocalDate.now().toEpochDay())} of the Daily Question",
-                color = Palette.TextFaint,
-                fontSize = 12.sp,
-            )
-            Spacer(Modifier.height(130.dp))
+            Text("Daybreak ${BuildConfig.VERSION_NAME}", color = Palette.TextFaint, fontSize = 12.sp)
+            Spacer(Modifier.height(48.dp))
         }
     }
+}
+
+@Composable
+private fun Option(title: String, pills: @Composable () -> Unit) {
+    Spacer(Modifier.height(24.dp))
+    SectionLabel(title)
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { pills() }
 }
 
 private fun setPause(days: Int) {

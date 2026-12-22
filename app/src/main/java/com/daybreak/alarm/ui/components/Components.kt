@@ -264,3 +264,43 @@ fun rememberTilt(enabled: Boolean): State<Offset> {
     }
     return state
 }
+
+enum class Glyph { BACK, CLOSE, SETTINGS, PLUS, SHARE }
+
+/** Small hand-drawn line icon. */
+@Composable
+fun GlyphIcon(glyph: Glyph, modifier: Modifier = Modifier, color: Color = Palette.Text) {
+    androidx.compose.foundation.Canvas(modifier.size(22.dp)) {
+        val w = 2.2.dp.toPx()
+        val s = size.width
+        val cap = androidx.compose.ui.graphics.StrokeCap.Round
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(color, Offset(x1 * s, y1 * s), Offset(x2 * s, y2 * s), w, cap)
+        when (glyph) {
+            Glyph.BACK -> { line(0.15f, 0.5f, 0.85f, 0.5f); line(0.15f, 0.5f, 0.45f, 0.2f); line(0.15f, 0.5f, 0.45f, 0.8f) }
+            Glyph.CLOSE -> { line(0.2f, 0.2f, 0.8f, 0.8f); line(0.8f, 0.2f, 0.2f, 0.8f) }
+            Glyph.PLUS -> { line(0.5f, 0.12f, 0.5f, 0.88f); line(0.12f, 0.5f, 0.88f, 0.5f) }
+            Glyph.SETTINGS -> {
+                // three slider lines with knobs
+                listOf(0.22f to 0.65f, 0.5f to 0.3f, 0.78f to 0.55f).forEach { (y, k) ->
+                    line(0.1f, y, 0.9f, y)
+                    drawCircle(color, radius = 3.2.dp.toPx(), center = Offset(k * s, y * s))
+                }
+            }
+            Glyph.SHARE -> { line(0.5f, 0.12f, 0.5f, 0.62f); line(0.5f, 0.12f, 0.3f, 0.32f); line(0.5f, 0.12f, 0.7f, 0.32f)
+                line(0.18f, 0.5f, 0.18f, 0.88f); line(0.18f, 0.88f, 0.82f, 0.88f); line(0.82f, 0.88f, 0.82f, 0.5f) }
+        }
+    }
+}
+
+/** Round glass button holding one icon. */
+@Composable
+fun IconCircle(glyph: Glyph, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .size(46.dp)
+            .glass(CircleShape)
+            .bounceClick(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { GlyphIcon(glyph) }
+}

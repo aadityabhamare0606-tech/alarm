@@ -33,7 +33,7 @@ fun formatClock(ctx: Context, time: LocalTime): String {
 
 /** "7h 12m", "45m", "under a minute". */
 fun formatDuration(ms: Long): String {
-    if (ms < 60_000L) return "under a minute"
+    if (ms < 60_000L) return "1m"
     val totalMin = ms / 60_000L
     val d = totalMin / (60 * 24)
     val h = (totalMin / 60) % 24

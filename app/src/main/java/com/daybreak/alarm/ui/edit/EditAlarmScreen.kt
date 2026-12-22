@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +45,8 @@ import com.daybreak.alarm.data.Alarm
 import com.daybreak.alarm.data.Mission
 import com.daybreak.alarm.ui.DAY_LETTERS
 import com.daybreak.alarm.ui.components.DayChip
-import com.daybreak.alarm.ui.components.GhostButton
+import com.daybreak.alarm.ui.components.Glyph
+import com.daybreak.alarm.ui.components.IconCircle
 import com.daybreak.alarm.ui.components.LivingSky
 import com.daybreak.alarm.ui.components.Pill
 import com.daybreak.alarm.ui.components.PrimaryButton
@@ -71,9 +73,10 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
     var mission by remember { mutableStateOf(initial.mission) }
     var difficulty by remember { mutableIntStateOf(initial.difficulty) }
     var snoozeLimit by remember { mutableIntStateOf(initial.snoozeLimit) }
-    var snoozeMinutes by remember { mutableIntStateOf(initial.snoozeMinutes) }
     var wakeCheck by remember { mutableStateOf(initial.wakeCheck) }
     var vibrate by remember { mutableStateOf(initial.vibrate) }
+    var skipNext by remember { mutableStateOf(initial.skipUntil > System.currentTimeMillis()) }
+    var more by remember { mutableStateOf(false) }
     val now by rememberNow(30_000L)
 
     fun build(): Alarm = initial.copy(
@@ -84,7 +87,6 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
         mission = mission,
         difficulty = difficulty,
         snoozeLimit = snoozeLimit,
-        snoozeMinutes = snoozeMinutes,
         wakeCheck = wakeCheck,
         vibrate = vibrate,
         enabled = true,
@@ -92,15 +94,18 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
     )
 
     fun save(test: Boolean) {
-        val a = build()
+        var a = build()
+        if (skipNext && a.isRepeating) {
+            AlarmScheduler.nextTrigger(a)?.let { a = a.copy(skipUntil = it) }
+        }
         Graph.alarms.upsert(a)
         if (test) {
             AlarmScheduler.scheduleTest(ctx, a.id, 10)
-            Toast.makeText(ctx, "Test alarm in 10 seconds. Try locking your phone.", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Rings in 10 sec", Toast.LENGTH_SHORT).show()
         } else {
-            val t = AlarmScheduler.nextTrigger(a)
-            val msg = if (t != null) "Alarm set for ${formatDuration(t - System.currentTimeMillis())} from now" else "Alarm saved"
-            Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+            AlarmScheduler.nextTrigger(a)?.let {
+                Toast.makeText(ctx, "Alarm in ${formatDuration(it - System.currentTimeMillis())}", Toast.LENGTH_SHORT).show()
+            }
         }
         onClose()
     }
@@ -117,31 +122,27 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp),
         ) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Cancel",
-                    color = Palette.TextDim,
-                    fontSize = 16.sp,
-                    modifier = Modifier
-                        .bounceClick(onClick = onClose)
-                        .padding(vertical = 10.dp),
-                )
+                IconCircle(Glyph.CLOSE, onClick = onClose)
                 Spacer(Modifier.weight(1f))
-                Text(if (isNew) "New alarm" else "Edit alarm", color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "Save",
-                    color = Palette.Amber,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .bounceClick { save(false) }
-                        .padding(vertical = 10.dp),
-                )
+                if (!isNew) {
+                    Text(
+                        "Delete",
+                        color = Palette.Rose,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .bounceClick {
+                                Graph.alarms.delete(initial.id)
+                                onClose()
+                            }
+                            .padding(12.dp),
+                    )
+                }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
 
             // Time
             Row(
@@ -186,171 +187,146 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                if (preview != null) "Rings in ${formatDuration(preview - now)}" else "",
+                if (preview != null) "in ${formatDuration(preview - now)}" else "",
                 color = Palette.Amber,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Section("Repeat") {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    (1..7).forEach { d ->
-                        DayChip(DAY_LETTERS[d - 1], d in days) {
-                            days = if (d in days) days - d else days + d
+            // Days (none selected = once)
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                (1..7).forEach { d ->
+                    DayChip(DAY_LETTERS[d - 1], d in days) {
+                        days = if (d in days) days - d else days + d
+                    }
+                }
+            }
+
+            // How to stop
+            Section("Stop with") {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MissionTile("?", "Question", mission == Mission.QUESTION, Modifier.weight(1f)) { mission = Mission.QUESTION }
+                    MissionTile("+", "Math", mission == Mission.MATH, Modifier.weight(1f)) { mission = Mission.MATH }
+                    MissionTile("✓", "Tap", mission == Mission.NONE, Modifier.weight(1f)) { mission = Mission.NONE }
+                }
+            }
+
+            // Extra options, hidden until asked for
+            Spacer(Modifier.height(20.dp))
+            Text(
+                if (more) "Less" else "More",
+                color = Palette.TextDim,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bounceClick { more = !more }
+                    .padding(10.dp),
+            )
+            AnimatedVisibility(more) {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .glass(RoundedCornerShape(18.dp))
+                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                    ) {
+                        if (label.isEmpty()) Text("Name", color = Palette.TextFaint, fontSize = 16.sp)
+                        BasicTextField(
+                            value = label,
+                            onValueChange = { if (it.length <= 30) label = it },
+                            singleLine = true,
+                            textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp),
+                            cursorBrush = SolidColor(Palette.Amber),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+
+                    Section("Snooze") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0, 1, 2, 3).forEach { n ->
+                                Pill(if (n == 0) "Off" else "$n×", snoozeLimit == n) { snoozeLimit = n }
+                            }
+                        }
+                    }
+
+                    if (mission != Mission.NONE) {
+                        Section("Level") {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("Easy", "Normal", "Hard").forEachIndexed { i, t ->
+                                    Pill(t, difficulty == i) { difficulty = i }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .glass()
+                            .padding(horizontal = 18.dp, vertical = 6.dp),
+                    ) {
+                        ToggleRow("Wake check", null, wakeCheck) { wakeCheck = it }
+                        ToggleRow("Vibrate", null, vibrate) { vibrate = it }
+                        if (days.isNotEmpty() && !isNew) {
+                            ToggleRow("Skip next", null, skipNext) { skipNext = it }
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill("Once", days.isEmpty()) { days = emptySet() }
-                    Pill("Weekdays", days == setOf(1, 2, 3, 4, 5)) { days = setOf(1, 2, 3, 4, 5) }
-                    Pill("Daily", days.size == 7) { days = (1..7).toSet() }
-                }
             }
 
-            Section("Label") {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .glass(RoundedCornerShape(18.dp))
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                ) {
-                    if (label.isEmpty()) {
-                        Text("e.g. Gym, Work, School", color = Palette.TextFaint, fontSize = 16.sp)
-                    }
-                    BasicTextField(
-                        value = label,
-                        onValueChange = { if (it.length <= 40) label = it },
-                        singleLine = true,
-                        textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp),
-                        cursorBrush = SolidColor(Palette.Amber),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            Section("To stop the alarm") {
-                MissionOption("☀", "Daily question", "The same fun question for everyone in the world today. Wrong? You get a new one.", mission == Mission.QUESTION) {
-                    mission = Mission.QUESTION
-                }
-                Spacer(Modifier.height(10.dp))
-                MissionOption("∑", "Quick math", "Solve one sum. Great for heavy sleepers.", mission == Mission.MATH) {
-                    mission = Mission.MATH
-                }
-                Spacer(Modifier.height(10.dp))
-                MissionOption("○", "Just stop", "No mission. Best for naps and reminders.", mission == Mission.NONE) {
-                    mission = Mission.NONE
-                }
-            }
-
-            if (mission != Mission.NONE) {
-                Section("Difficulty") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Easy", "Normal", "Hard").forEachIndexed { i, t ->
-                            Pill(t, difficulty == i) { difficulty = i }
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Get two wrong and it gets a little easier — it's an alarm, not an exam.",
-                        color = Palette.TextFaint,
-                        fontSize = 12.sp,
-                    )
-                }
-            }
-
-            Section("Snooze") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 1, 2, 3).forEach { n ->
-                        Pill(if (n == 0) "Off" else "$n×", snoozeLimit == n) { snoozeLimit = n }
-                    }
-                }
-                if (snoozeLimit > 0) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(3, 5, 10).forEach { m ->
-                            Pill("$m min", snoozeMinutes == m) { snoozeMinutes = m }
-                        }
-                    }
-                }
-            }
-
-            Section("Extras") {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .glass()
-                        .padding(horizontal = 18.dp, vertical = 6.dp),
-                ) {
-                    ToggleRow(
-                        "Wake check",
-                        "A few minutes after you stop it, tap “I'm up” or it rings again.",
-                        wakeCheck,
-                    ) { wakeCheck = it }
-                    ToggleRow("Vibrate", null, vibrate) { vibrate = it }
-                }
-            }
-
-            Spacer(Modifier.height(26.dp))
-            PrimaryButton(if (isNew) "Set alarm" else "Save changes", Modifier.fillMaxWidth()) { save(false) }
-            Spacer(Modifier.height(12.dp))
-            GhostButton("Save & test in 10 seconds", Modifier.fillMaxWidth()) { save(true) }
-            if (!isNew) {
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    "Delete alarm",
-                    color = Palette.Rose,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .bounceClick {
-                            Graph.alarms.delete(initial.id)
-                            onClose()
-                        }
-                        .padding(12.dp),
-                )
-            }
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(28.dp))
+            PrimaryButton("Save", Modifier.fillMaxWidth()) { save(false) }
+            Text(
+                "Test",
+                color = Palette.TextDim,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bounceClick { save(true) }
+                    .padding(16.dp),
+            )
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Spacer(Modifier.height(26.dp))
+    Spacer(Modifier.height(24.dp))
     SectionLabel(title)
     Spacer(Modifier.height(12.dp))
     content()
 }
 
 @Composable
-private fun MissionOption(icon: String, title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+private fun MissionTile(icon: String, title: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(Color.White.copy(alpha = if (selected) 0.14f else 0.06f), shape)
+    Column(
+        modifier
+            .background(Color.White.copy(alpha = if (selected) 0.14f else 0.05f), shape)
             .border(1.dp, if (selected) Palette.Amber else Color.White.copy(alpha = 0.12f), shape)
             .bounceClick(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             Modifier
-                .size(44.dp)
+                .size(42.dp)
                 .background(if (selected) Palette.Amber else Color.White.copy(alpha = 0.1f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(icon, color = if (selected) Color(0xFF1A1206) else Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Palette.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Palette.TextDim, fontSize = 13.sp)
-        }
+        Spacer(Modifier.height(8.dp))
+        Text(title, color = if (selected) Palette.Text else Palette.TextDim, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -38,7 +38,7 @@ fun reliabilityChecks(ctx: Context): List<Check> {
             open(c, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg))
         },
         Check(
-            title = "Exact alarms",
+            title = "Exact time",
             detail = "Lets the alarm ring at the exact minute.",
             ok = AlarmScheduler.canExact(ctx),
             critical = true,
@@ -48,7 +48,7 @@ fun reliabilityChecks(ctx: Context): List<Check> {
             }
         },
         Check(
-            title = "Full-screen alarm",
+            title = "Lock screen",
             detail = "Shows the alarm over your lock screen.",
             ok = fullScreenOk,
             critical = true,
@@ -58,7 +58,7 @@ fun reliabilityChecks(ctx: Context): List<Check> {
             }
         },
         Check(
-            title = "No battery limits",
+            title = "Battery",
             detail = "Recommended. Some phones stop apps in the background to save battery.",
             ok = pm.isIgnoringBatteryOptimizations(pkg),
             critical = false,

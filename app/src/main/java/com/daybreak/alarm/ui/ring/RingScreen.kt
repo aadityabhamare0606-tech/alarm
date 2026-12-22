@@ -264,7 +264,7 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
                     wrongIndex = wrongIndex,
                     correctIndex = correctIndex,
                     startedAt = questionStart,
-                    snoozeText = if (snoozesLeft > 0) "Snooze ${alarm?.snoozeMinutes ?: 5} min" else null,
+                    snoozeText = if (snoozesLeft > 0) "Snooze" else null,
                     onAnswer = { onAnswer(it) },
                     onSnooze = {
                         AlarmService.send(ctx, AlarmService.ACTION_SNOOZE)
@@ -275,8 +275,8 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
                 Phase.MORNING -> MorningContent(
                     wakeCheckNote = when {
                         alarm == null || !alarm.wakeCheck || alarm.oneShot || startKind == Kind.RECHECK -> null
-                        startKind == Kind.TEST -> "Wake check in 30 seconds: tap “I'm up” on the notification."
-                        else -> "Wake check in ${settings.wakeCheckMin} min: tap “I'm up” on the notification, or it rings again."
+                        startKind == Kind.TEST -> "Wake check in 30 sec"
+                        else -> "Wake check in ${settings.wakeCheckMin} min"
                     },
                     result = result,
                     fact = fact,
@@ -322,23 +322,18 @@ private fun RingingContent(
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(40.dp))
-        Text(
-            if (recheck) "BACK TO SLEEP? NICE TRY" else "WAKE UP",
-            color = Palette.TextDim,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 4.sp,
-        )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(56.dp))
+        if (recheck) {
+            Text("Still asleep?", color = Palette.Rose, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(clock, style = ClockStyle.copy(fontSize = 92.sp))
+            Text(clock, style = ClockStyle.copy(fontSize = 96.sp))
             if (ampm.isNotEmpty()) {
-                Text(ampm, color = Palette.TextDim, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 20.dp))
+                Text(ampm, color = Palette.TextDim, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 22.dp))
             }
         }
         if (label.isNotBlank()) {
-            Text(label, color = Palette.Text, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            Text(label, color = Palette.TextDim, fontSize = 20.sp)
         }
 
         Spacer(Modifier.weight(1f))
@@ -362,36 +357,18 @@ private fun RingingContent(
         }
         Spacer(Modifier.weight(1f))
 
-        if (dailyAvailable) {
-            Text(
-                "Today's world question is waiting ☀",
-                color = Palette.Glow,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(14.dp))
-        }
         PrimaryButton(
-            text = if (mission == Mission.NONE) "Stop alarm" else "I'm awake — show my question",
+            text = if (mission == Mission.NONE) "Stop" else "I'm up",
             modifier = Modifier.fillMaxWidth(),
             onClick = onPrimary,
         )
         Spacer(Modifier.height(12.dp))
         when {
-            snoozesLeft > 0 -> GhostButton(
-                "Snooze $snoozeMinutes min  ·  $snoozesLeft left",
-                Modifier.fillMaxWidth(),
-                onClick = onSnooze,
-            )
-            canWatchAd -> GhostButton(
-                "Out of snoozes · watch a short ad for one more",
-                Modifier.fillMaxWidth(),
-                color = Palette.TextDim,
-                onClick = onWatchAd,
-            )
-            else -> Text("No snoozes on this alarm", color = Palette.TextFaint, fontSize = 13.sp)
+            snoozesLeft > 0 -> GhostButton("Snooze $snoozeMinutes min", Modifier.fillMaxWidth(), onClick = onSnooze)
+            canWatchAd -> GhostButton("Snooze · ad", Modifier.fillMaxWidth(), color = Palette.TextDim, onClick = onWatchAd)
+            else -> Spacer(Modifier.height(54.dp))
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(28.dp))
     }
 }
 
@@ -407,7 +384,6 @@ private fun QuestionContent(
     onAnswer: (Int) -> Unit,
     onSnooze: () -> Unit,
 ) {
-    val now by rememberNow(1_000L)
     val shake = remember { Animatable(0f) }
     LaunchedEffect(wrongIndex) {
         if (wrongIndex != null) {
@@ -426,21 +402,7 @@ private fun QuestionContent(
             .navigationBarsPadding()
             .padding(horizontal = 22.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(
-                if (isDaily) "Daybreak #$dayNumber · world question" else categoryLabel(question?.category ?: "general"),
-                Modifier.weight(1f),
-            )
-            val secs = ((now - startedAt) / 1000L).coerceAtLeast(0L)
-            Text(
-                String.format(java.util.Locale.US, "%d:%02d", secs / 60, secs % 60),
-                color = Palette.TextDim,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(64.dp))
 
         Column(
             Modifier
@@ -475,7 +437,7 @@ private fun QuestionContent(
 
         Spacer(Modifier.weight(1f))
         Text(
-            if (wrongIndex != null) "Not quite — here's another one." else "The alarm goes quiet for 20 seconds each time you tap.",
+            if (wrongIndex != null) "Try another" else "",
             color = if (wrongIndex != null) Palette.Rose else Palette.TextFaint,
             fontSize = 13.sp,
             textAlign = TextAlign.Center,
@@ -557,84 +519,46 @@ private fun MorningContent(
             .padding(horizontal = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(36.dp))
-        SectionLabel(if (result?.daily == true) "Daybreak #${result.dayNumber}" else "Mission complete")
-        Spacer(Modifier.height(8.dp))
-        Text("Good morning", color = Palette.Text, fontSize = 38.sp, fontWeight = FontWeight.SemiBold)
-        Text(result?.timeText.orEmpty(), style = ClockStyle.copy(fontSize = 64.sp))
-
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val tries = result?.tries ?: 1
-            StatTile(if (tries == 1) "First try" else "$tries tries", "answer", Modifier.weight(1f))
-            StatTile("${result?.seconds ?: 0}s", "to solve", Modifier.weight(1f))
-            StatTile("$score", "wake score", Modifier.weight(1f))
-        }
-
-        Spacer(Modifier.height(14.dp))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(listOf(Palette.Amber.copy(alpha = 0.35f), Palette.Peach.copy(alpha = 0.2f))),
-                    RoundedCornerShape(24.dp),
-                )
-                .border(1.dp, Palette.Amber.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("🔥", fontSize = 34.sp)
-            Column(Modifier.padding(start = 14.dp)) {
-                Text("$streak-day streak", color = Palette.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Come back tomorrow to keep it alive.", color = Palette.TextDim, fontSize = 13.sp)
-            }
-        }
+        Spacer(Modifier.height(64.dp))
+        Text("Good morning", color = Palette.Text, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(28.dp))
+        Text("🔥", fontSize = 48.sp)
+        Text("$streak", fontSize = 80.sp, fontWeight = FontWeight.Thin, color = Palette.Glow)
+        Text(if (streakTarget == 1) "day" else "days", color = Palette.TextDim, fontSize = 16.sp)
 
         if (fact.isNotBlank()) {
-            Spacer(Modifier.height(14.dp))
-            Column(
-                Modifier
+            Spacer(Modifier.height(28.dp))
+            Text(
+                fact,
+                color = Palette.Text,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
                     .fillMaxWidth()
                     .glass()
                     .padding(20.dp),
-            ) {
-                SectionLabel("Did you know?")
-                Spacer(Modifier.height(8.dp))
-                Text(fact, color = Palette.Text, fontSize = 16.sp, lineHeight = 22.sp)
-            }
-        }
-
-        if (wakeCheckNote != null) {
-            Spacer(Modifier.height(14.dp))
-            Text(
-                "⏰  $wakeCheckNote",
-                color = Palette.Glow,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        Spacer(Modifier.height(22.dp))
-        PrimaryButton("Start my day", Modifier.fillMaxWidth(), onClick = onDone)
-        Spacer(Modifier.height(12.dp))
-        GhostButton("Share my morning", Modifier.fillMaxWidth(), onClick = onShare)
-        Spacer(Modifier.height(18.dp))
+        if (wakeCheckNote != null) {
+            Spacer(Modifier.height(16.dp))
+            Text("⏰ $wakeCheckNote", color = Palette.Glow, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+
+        Spacer(Modifier.height(32.dp))
+        PrimaryButton("Done", Modifier.fillMaxWidth(), onClick = onDone)
+        Text(
+            "Share",
+            color = Palette.TextDim,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .bounceClick(onClick = onShare)
+                .padding(16.dp),
+        )
+        Spacer(Modifier.height(8.dp))
         AdBanner()
         Spacer(Modifier.height(24.dp))
-    }
-}
-
-@Composable
-private fun StatTile(value: String, caption: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .glass(RoundedCornerShape(20.dp))
-            .padding(vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(value, color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(caption, color = Palette.TextFaint, fontSize = 12.sp)
     }
 }

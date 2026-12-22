@@ -107,11 +107,12 @@ class AlarmService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val title = alarm?.label?.ifBlank { null } ?: "Good morning ☀"
+        val title = alarm?.label?.ifBlank { null }
+            ?: com.daybreak.alarm.ui.formatClock(this, System.currentTimeMillis())
         val text = when {
-            kind == Kind.RECHECK -> "You didn't confirm you're up. Answer to stop."
+            kind == Kind.RECHECK -> "Still asleep?"
             alarm?.mission == com.daybreak.alarm.data.Mission.NONE -> "Tap to stop"
-            else -> "Answer one question to stop the alarm"
+            else -> "Tap to wake up"
         }
         val notification = Notifications.ring(this, title, text, open)
 

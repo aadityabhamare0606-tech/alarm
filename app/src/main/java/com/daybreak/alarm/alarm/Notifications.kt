@@ -64,8 +64,7 @@ object Notifications {
             .setAutoCancel(false)
             .setFullScreenIntent(open, true)
             .setContentIntent(open)
-            .addAction(0, "Open", open)
-            .build()
+                        .build()
 
     @SuppressLint("MissingPermission")
     fun showWakeCheck(ctx: Context, alarmId: Int) {
@@ -73,15 +72,15 @@ object Notifications {
         val n = NotificationCompat.Builder(ctx, CHECK_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sun)
             .setColor(ACCENT)
-            .setContentTitle("Still awake?")
-            .setContentText("Tap \"I'm up\" within 90 seconds or the alarm rings again.")
+            .setContentTitle("Still up?")
+            .setContentText("Tap to confirm")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setTimeoutAfter(95_000L)
             .setContentIntent(AlarmScheduler.confirmPi(ctx, alarmId))
-            .addAction(0, "I'm up ✓", AlarmScheduler.confirmPi(ctx, alarmId))
+            .addAction(0, "I'm up", AlarmScheduler.confirmPi(ctx, alarmId))
             .build()
         NotificationManagerCompat.from(ctx).notify(CHECK_ID, n)
     }
@@ -91,13 +90,11 @@ object Notifications {
         if (!canPost(ctx)) return
         val s = Graph.settings.settings.value
         val next = AlarmScheduler.nextOverall(Graph.alarms.alarms.value.filter { !it.oneShot }) ?: return
-        val hours = s.sleepGoalMin / 60f
-        val hoursText = if (s.sleepGoalMin % 60 == 0) "${s.sleepGoalMin / 60}h" else "%.1fh".format(hours)
         val n = NotificationCompat.Builder(ctx, INFO_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sun)
             .setColor(ACCENT)
-            .setContentTitle("Wind down in 30 minutes")
-            .setContentText("Sleep by then to get $hoursText before your ${formatClock(ctx, next.second)} alarm.")
+            .setContentTitle("Bedtime soon")
+            .setContentText("Alarm at ${formatClock(ctx, next.second)}")
             .setAutoCancel(true)
             .setContentIntent(openApp(ctx))
             .build()
@@ -111,7 +108,7 @@ object Notifications {
             .setSmallIcon(R.drawable.ic_stat_sun)
             .setColor(ACCENT)
             .setContentTitle("Missed alarm")
-            .setContentText(label.ifBlank { "Your alarm rang for 10 minutes and stopped." })
+            .setContentText(label.ifBlank { "It stopped after 10 min" })
             .setAutoCancel(true)
             .setContentIntent(openApp(ctx))
             .build()
