@@ -1,5 +1,8 @@
 package com.daybreak.alarm.ui.sleep
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+
 import android.content.Context
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -114,7 +117,8 @@ fun SleepScreen(onBack: () -> Unit) {
                         CircleShape,
                     )
                     .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape)
-                    .bounceClick { if (isPlaying) SleepSoundService.stop(ctx) else start() },
+                    .bounceClick { if (isPlaying) SleepSoundService.stop(ctx) else start() }
+                    .semantics { contentDescription = if (isPlaying) "Stop" else "Play" },
                 contentAlignment = Alignment.Center,
             ) {
                 GlyphIcon(

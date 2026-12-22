@@ -1,5 +1,8 @@
 package com.daybreak.alarm.ui.home
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -406,7 +409,8 @@ private fun AddButton(open: Boolean, modifier: Modifier, onClick: () -> Unit) {
             .size(72.dp)
             .shadow(24.dp, CircleShape, ambientColor = Palette.Amber, spotColor = Palette.Amber)
             .background(Brush.radialGradient(listOf(Color(0xFFFFF4D6), Palette.Amber, Palette.Peach)), CircleShape)
-            .bounceClick(onClick = onClick),
+            .bounceClick(onClick = onClick)
+            .semantics { contentDescription = if (open) "Close menu" else "Add" },
         contentAlignment = Alignment.Center,
     ) {
         GlyphIcon(Glyph.PLUS, Modifier.size(26.dp).rotate(angle), color = Color(0xFF1A1206))

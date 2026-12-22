@@ -1,5 +1,9 @@
 package com.daybreak.alarm.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -324,7 +328,20 @@ fun IconCircle(glyph: Glyph, modifier: Modifier = Modifier, active: Boolean = fa
         modifier
             .size(46.dp)
             .then(if (active) Modifier.background(Palette.Amber, CircleShape) else Modifier.glass(CircleShape))
-            .bounceClick(onClick = onClick),
+            .bounceClick(onClick = onClick)
+            .semantics {
+                contentDescription = when (glyph) {
+                    Glyph.BACK -> "Back"
+                    Glyph.CLOSE -> "Close"
+                    Glyph.SETTINGS -> "Settings"
+                    Glyph.MOON -> "Sleep"
+                    Glyph.PLUS -> "Add"
+                    Glyph.SHARE -> "Share"
+                    Glyph.PLAY -> "Play"
+                    Glyph.STOP -> "Stop"
+                }
+                role = androidx.compose.ui.semantics.Role.Button
+            },
         contentAlignment = Alignment.Center,
     ) { GlyphIcon(glyph, color = if (active) Color(0xFF1A1206) else Palette.Text) }
 }
