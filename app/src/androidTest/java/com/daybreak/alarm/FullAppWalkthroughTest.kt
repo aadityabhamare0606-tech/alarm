@@ -132,9 +132,16 @@ class FullAppWalkthroughTest {
         val id = Graph.alarms.newId()
         Graph.settings.update { it.copy(why = "Gym", baselineMin = -1) }
         Graph.alarms.upsert(Alarm(id = id, hour = 5, minute = 0, mission = Mission.QUESTION, note = "Dentist 5pm"))
-        AlarmScheduler.scheduleTest(ctx, id, 5)
         device.pressHome()
         device.sleep()
+        Thread.sleep(2_000)
+        // Fire it exactly like Android's alarm clock does (a real ring, not a test ring).
+        ctx.sendBroadcast(
+            Intent(ctx, com.daybreak.alarm.alarm.AlarmReceiver::class.java)
+                .setAction(com.daybreak.alarm.alarm.ACTION_FIRE)
+                .putExtra(com.daybreak.alarm.alarm.EXTRA_ID, id)
+                .putExtra(com.daybreak.alarm.alarm.EXTRA_KIND, com.daybreak.alarm.alarm.Kind.ALARM),
+        )
 
         val up = must(By.text("I'm up"), "ringing screen", 40_000)
         snap("ringing")

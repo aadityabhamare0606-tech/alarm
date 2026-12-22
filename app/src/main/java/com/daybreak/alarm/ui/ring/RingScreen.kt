@@ -649,7 +649,7 @@ private fun MorningContent(
             TimeWonBlock()
         }
 
-        if (result != null) {
+        if (result != null && streakTarget > 0) {
             Spacer(Modifier.height(28.dp))
             Text("🔥", fontSize = 48.sp)
             Text("$streak", fontSize = 80.sp, fontWeight = FontWeight.Thin, color = Palette.Glow)
