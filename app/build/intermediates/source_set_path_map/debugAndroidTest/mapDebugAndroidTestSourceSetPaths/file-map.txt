@@ -1,0 +1,7 @@
+com.daybreak.alarm.test.app-core-1.6.1-0 /home/runner/.gradle/caches/8.14.3/transforms/0a446438237de1e7ab9ed374861971b2/transformed/core-1.6.1/res
+com.daybreak.alarm.test.app-uiautomator-2.3.0-1 /home/runner/.gradle/caches/8.14.3/transforms/199068e8aacf6ffae03840d86c031bd5/transformed/uiautomator-2.3.0/res
+com.daybreak.alarm.test.app-tracing-1.2.0-2 /home/runner/.gradle/caches/8.14.3/transforms/2162c4bd3f6786d58b2938d0dd322ffe/transformed/tracing-1.2.0/res
+com.daybreak.alarm.test.app-androidTest-3 /home/runner/work/alarm/alarm/app/build/generated/res/resValues/androidTest/debug
+com.daybreak.alarm.test.app-mergeDebugAndroidTestResources-4 /home/runner/work/alarm/alarm/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.daybreak.alarm.test.app-mergeDebugAndroidTestResources-5 /home/runner/work/alarm/alarm/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.daybreak.alarm.test.app-debugAndroidTest-6 /home/runner/work/alarm/alarm/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

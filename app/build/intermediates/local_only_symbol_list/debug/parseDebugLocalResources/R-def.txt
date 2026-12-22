@@ -1,0 +1,19 @@
+R_DEF: Internal format may change without notice
+local
+color ic_bg
+color ink
+drawable ic_launcher_foreground
+drawable ic_stat_sun
+drawable widget_bg
+id widget_caption
+id widget_root
+id widget_sub
+id widget_time
+layout widget_next_alarm
+mipmap ic_launcher
+string app_name
+string widget_desc
+string widget_name
+style Theme.Daybreak
+xml file_paths
+xml widget_info

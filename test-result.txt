@@ -1,0 +1,17 @@
+
+com.daybreak.alarm.FullAppWalkthroughTest:
+Error in everyScreenWorks(com.daybreak.alarm.FullAppWalkthroughTest):
+java.lang.NullPointerException
+	at com.daybreak.alarm.FullAppWalkthroughTest.everyScreenWorks(FullAppWalkthroughTest.kt:96)
+
+
+Time: 135.315
+There was 1 failure:
+1) everyScreenWorks(com.daybreak.alarm.FullAppWalkthroughTest)
+java.lang.NullPointerException
+	at com.daybreak.alarm.FullAppWalkthroughTest.everyScreenWorks(FullAppWalkthroughTest.kt:96)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+

@@ -1,0 +1,3 @@
+com.daybreak.alarm.test
+style WhiteBackgroundDialogTheme
+style WhiteBackgroundTheme

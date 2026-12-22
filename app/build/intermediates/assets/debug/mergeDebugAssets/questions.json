@@ -1,0 +1,1640 @@
+[
+{
+"id": 1,
+"c": "general",
+"l": 0,
+"q": "How many days are in a leap year?",
+"o": [
+"366",
+"365",
+"364",
+"360"
+],
+"a": 0,
+"f": "Leap years add February 29 to keep the calendar in step with Earth's orbit."
+},
+{
+"id": 2,
+"c": "general",
+"l": 0,
+"q": "How many minutes are in one day?",
+"o": [
+"1,440",
+"1,240",
+"2,400",
+"1,640"
+],
+"a": 0,
+"f": "24 hours × 60 minutes = 1,440 minutes."
+},
+{
+"id": 3,
+"c": "general",
+"l": 0,
+"q": "Mixing blue and yellow paint gives you which colour?",
+"o": [
+"Purple",
+"Orange",
+"Green",
+"Brown"
+],
+"a": 2,
+"f": "Blue and yellow are two of the traditional painter's primaries."
+},
+{
+"id": 4,
+"c": "general",
+"l": 0,
+"q": "How many sides does a hexagon have?",
+"o": [
+"5",
+"6",
+"7",
+"8"
+],
+"a": 1,
+"f": "Honeybees build hexagon cells because they pack with no wasted space."
+},
+{
+"id": 5,
+"c": "general",
+"l": 0,
+"q": "How many continents are there in the most common count?",
+"o": [
+"5",
+"7",
+"6",
+"8"
+],
+"a": 1,
+"f": "Asia, Africa, North America, South America, Antarctica, Europe and Australia."
+},
+{
+"id": 6,
+"c": "general",
+"l": 1,
+"q": "India Standard Time is how far ahead of UTC?",
+"o": [
+"+4:30",
+"+5:30",
+"+5:00",
+"+6:00"
+],
+"a": 1,
+"f": "IST is one of the few time zones with a 30-minute offset."
+},
+{
+"id": 7,
+"c": "general",
+"l": 1,
+"q": "Which is the only even prime number?",
+"o": [
+"2",
+"0",
+"4",
+"6"
+],
+"a": 0,
+"f": "Every other even number can be divided by 2, so it isn't prime."
+},
+{
+"id": 8,
+"c": "general",
+"l": 0,
+"q": "How many strings does a standard guitar have?",
+"o": [
+"6",
+"4",
+"5",
+"7"
+],
+"a": 0,
+"f": "Standard tuning from low to high is E A D G B E."
+},
+{
+"id": 9,
+"c": "general",
+"l": 0,
+"q": "How many zeros are in one million?",
+"o": [
+"5",
+"7",
+"9",
+"6"
+],
+"a": 3,
+"f": "1,000,000 = 10 to the power 6. In India it's also called 10 lakh."
+},
+{
+"id": 10,
+"c": "general",
+"l": 1,
+"q": "What is the freezing point of water in Fahrenheit?",
+"o": [
+"32°F",
+"0°F",
+"100°F",
+"212°F"
+],
+"a": 0,
+"f": "Water freezes at 0°C, which is 32°F."
+},
+{
+"id": 11,
+"c": "general",
+"l": 1,
+"q": "How many hours are in a week?",
+"o": [
+"168",
+"144",
+"172",
+"186"
+],
+"a": 0,
+"f": "7 days × 24 hours = 168 hours."
+},
+{
+"id": 12,
+"c": "general",
+"l": 0,
+"q": "How many colours are in a rainbow, as usually counted?",
+"o": [
+"7",
+"5",
+"6",
+"8"
+],
+"a": 0,
+"f": "Red, orange, yellow, green, blue, indigo and violet."
+},
+{
+"id": 13,
+"c": "general",
+"l": 1,
+"q": "How many teeth does a typical adult human have?",
+"o": [
+"28",
+"32",
+"30",
+"36"
+],
+"a": 1,
+"f": "That count includes the four wisdom teeth."
+},
+{
+"id": 14,
+"c": "science",
+"l": 0,
+"q": "Which gas do plants take in from the air to make food?",
+"o": [
+"Oxygen",
+"Carbon dioxide",
+"Nitrogen",
+"Hydrogen"
+],
+"a": 1,
+"f": "Photosynthesis turns carbon dioxide and water into sugar, using sunlight."
+},
+{
+"id": 15,
+"c": "science",
+"l": 0,
+"q": "Which planet is known as the Red Planet?",
+"o": [
+"Mars",
+"Venus",
+"Mercury",
+"Jupiter"
+],
+"a": 0,
+"f": "Iron oxide (rust) in its soil gives Mars its colour."
+},
+{
+"id": 16,
+"c": "science",
+"l": 0,
+"q": "What is the largest planet in our solar system?",
+"o": [
+"Saturn",
+"Jupiter",
+"Neptune",
+"Earth"
+],
+"a": 1,
+"f": "More than 1,000 Earths could fit inside Jupiter."
+},
+{
+"id": 17,
+"c": "science",
+"l": 1,
+"q": "How many bones are in the adult human body?",
+"o": [
+"196",
+"216",
+"226",
+"206"
+],
+"a": 3,
+"f": "Babies are born with around 300 bones; many fuse as they grow."
+},
+{
+"id": 18,
+"c": "science",
+"l": 0,
+"q": "What is the hardest natural substance?",
+"o": [
+"Gold",
+"Diamond",
+"Iron",
+"Quartz"
+],
+"a": 1,
+"f": "Diamond is pure carbon in a very strong crystal structure."
+},
+{
+"id": 19,
+"c": "science",
+"l": 0,
+"q": "Which organ pumps blood around the body?",
+"o": [
+"Lungs",
+"Liver",
+"Kidney",
+"Heart"
+],
+"a": 3,
+"f": "An adult heart beats roughly 100,000 times a day."
+},
+{
+"id": 20,
+"c": "science",
+"l": 1,
+"q": "What is the chemical symbol for gold?",
+"o": [
+"Go",
+"Gd",
+"Au",
+"Ag"
+],
+"a": 2,
+"f": "Au comes from the Latin word for gold, aurum. Ag is silver."
+},
+{
+"id": 21,
+"c": "science",
+"l": 1,
+"q": "About how fast does light travel?",
+"o": [
+"300,000 km per second",
+"3,000 km per second",
+"30,000 km per second",
+"3,000,000 km per second"
+],
+"a": 0,
+"f": "Light could circle Earth about 7.5 times in one second."
+},
+{
+"id": 22,
+"c": "science",
+"l": 0,
+"q": "Which planet is closest to the Sun?",
+"o": [
+"Venus",
+"Mercury",
+"Mars",
+"Earth"
+],
+"a": 1,
+"f": "A year on Mercury lasts only 88 Earth days."
+},
+{
+"id": 23,
+"c": "science",
+"l": 0,
+"q": "What force keeps us on the ground?",
+"o": [
+"Magnetism",
+"Friction",
+"Inertia",
+"Gravity"
+],
+"a": 3,
+"f": "Gravity on the Moon is about one-sixth of Earth's."
+},
+{
+"id": 24,
+"c": "science",
+"l": 1,
+"q": "What is the largest organ of the human body?",
+"o": [
+"Liver",
+"Brain",
+"Skin",
+"Lungs"
+],
+"a": 2,
+"f": "Skin makes up about 15% of your body weight."
+},
+{
+"id": 25,
+"c": "science",
+"l": 1,
+"q": "Which part of a cell holds most of its DNA?",
+"o": [
+"Ribosome",
+"Cell membrane",
+"Nucleus",
+"Cytoplasm"
+],
+"a": 2,
+"f": "The nucleus is the cell's control centre."
+},
+{
+"id": 26,
+"c": "science",
+"l": 2,
+"q": "Sound travels fastest through which of these?",
+"o": [
+"Air",
+"Steel",
+"Water",
+"A vacuum"
+],
+"a": 1,
+"f": "Sound can't travel through a vacuum at all; it moves fastest through solids."
+},
+{
+"id": 27,
+"c": "science",
+"l": 1,
+"q": "Which vitamin does your skin make in sunlight?",
+"o": [
+"Vitamin A",
+"Vitamin D",
+"Vitamin B12",
+"Vitamin C"
+],
+"a": 1,
+"f": "A little morning sunlight helps your body make vitamin D."
+},
+{
+"id": 28,
+"c": "science",
+"l": 0,
+"q": "At sea level, water boils at what temperature?",
+"o": [
+"90°C",
+"110°C",
+"100°C",
+"120°C"
+],
+"a": 2,
+"f": "On high mountains water boils at a lower temperature."
+},
+{
+"id": 29,
+"c": "science",
+"l": 1,
+"q": "Which blood cells fight infection?",
+"o": [
+"White blood cells",
+"Red blood cells",
+"Platelets",
+"Plasma cells"
+],
+"a": 0,
+"f": "Red blood cells carry oxygen; platelets help blood clot."
+},
+{
+"id": 30,
+"c": "science",
+"l": 1,
+"q": "Which gas makes up most of Earth's air?",
+"o": [
+"Nitrogen",
+"Oxygen",
+"Carbon dioxide",
+"Argon"
+],
+"a": 0,
+"f": "Air is about 78% nitrogen and 21% oxygen."
+},
+{
+"id": 31,
+"c": "science",
+"l": 1,
+"q": "About how long does sunlight take to reach Earth?",
+"o": [
+"8 seconds",
+"8 hours",
+"1 day",
+"8 minutes"
+],
+"a": 3,
+"f": "The light you see from the Sun left it about 8 minutes ago."
+},
+{
+"id": 32,
+"c": "science",
+"l": 0,
+"q": "Which planet is famous for its bright rings?",
+"o": [
+"Saturn",
+"Mars",
+"Venus",
+"Mercury"
+],
+"a": 0,
+"f": "Saturn's rings are mostly ice and rock."
+},
+{
+"id": 33,
+"c": "science",
+"l": 2,
+"q": "What is the pH of pure water at 25°C?",
+"o": [
+"5",
+"9",
+"7",
+"11"
+],
+"a": 2,
+"f": "pH 7 is neutral; lower is acidic, higher is basic."
+},
+{
+"id": 34,
+"c": "science",
+"l": 1,
+"q": "What do bees collect from flowers to make honey?",
+"o": [
+"Pollen",
+"Sap",
+"Nectar",
+"Dew"
+],
+"a": 2,
+"f": "Bees also collect pollen, but honey is made from nectar."
+},
+{
+"id": 35,
+"c": "science",
+"l": 2,
+"q": "What is the closest star to Earth?",
+"o": [
+"Proxima Centauri",
+"Sirius",
+"The Sun",
+"Polaris"
+],
+"a": 2,
+"f": "After the Sun, the nearest star is Proxima Centauri, about 4.2 light-years away."
+},
+{
+"id": 36,
+"c": "geography",
+"l": 0,
+"q": "What is the capital of Japan?",
+"o": [
+"Tokyo",
+"Kyoto",
+"Osaka",
+"Nagoya"
+],
+"a": 0,
+"f": "Kyoto was Japan's capital for over 1,000 years before Tokyo."
+},
+{
+"id": 37,
+"c": "geography",
+"l": 1,
+"q": "What is the capital of Australia?",
+"o": [
+"Sydney",
+"Melbourne",
+"Perth",
+"Canberra"
+],
+"a": 3,
+"f": "Canberra was purpose-built as a compromise between Sydney and Melbourne."
+},
+{
+"id": 38,
+"c": "geography",
+"l": 0,
+"q": "Which is the largest ocean?",
+"o": [
+"Pacific Ocean",
+"Atlantic Ocean",
+"Indian Ocean",
+"Arctic Ocean"
+],
+"a": 0,
+"f": "The Pacific is bigger than all of Earth's land put together."
+},
+{
+"id": 39,
+"c": "geography",
+"l": 1,
+"q": "Which country has the largest population?",
+"o": [
+"China",
+"USA",
+"Indonesia",
+"India"
+],
+"a": 3,
+"f": "India passed China as the most populous country in 2023, per UN estimates."
+},
+{
+"id": 40,
+"c": "geography",
+"l": 1,
+"q": "Mount Everest lies on the border of Nepal and which country?",
+"o": [
+"China",
+"India",
+"Bhutan",
+"Pakistan"
+],
+"a": 0,
+"f": "The border runs through Tibet, an autonomous region of China."
+},
+{
+"id": 41,
+"c": "geography",
+"l": 1,
+"q": "What is the world's largest hot desert?",
+"o": [
+"Gobi",
+"Kalahari",
+"Sahara",
+"Thar"
+],
+"a": 2,
+"f": "Counting cold deserts, Antarctica is the largest desert of all."
+},
+{
+"id": 42,
+"c": "geography",
+"l": 1,
+"q": "What is the capital of Canada?",
+"o": [
+"Toronto",
+"Vancouver",
+"Ottawa",
+"Montreal"
+],
+"a": 2,
+"f": "Ottawa was chosen as capital by Queen Victoria in 1857."
+},
+{
+"id": 43,
+"c": "geography",
+"l": 0,
+"q": "Which country is shaped like a boot?",
+"o": [
+"Spain",
+"Italy",
+"Greece",
+"Portugal"
+],
+"a": 1,
+"f": "The 'toe' of the boot points towards Sicily."
+},
+{
+"id": 44,
+"c": "geography",
+"l": 1,
+"q": "How many states does India have?",
+"o": [
+"28",
+"27",
+"29",
+"30"
+],
+"a": 0,
+"f": "India has 28 states and 8 union territories."
+},
+{
+"id": 45,
+"c": "geography",
+"l": 1,
+"q": "What is the capital of Brazil?",
+"o": [
+"Brasília",
+"Rio de Janeiro",
+"São Paulo",
+"Salvador"
+],
+"a": 0,
+"f": "Brasília became the capital in 1960."
+},
+{
+"id": 46,
+"c": "geography",
+"l": 1,
+"q": "What is the smallest country in the world?",
+"o": [
+"Monaco",
+"Vatican City",
+"Malta",
+"San Marino"
+],
+"a": 1,
+"f": "Vatican City covers less than half a square kilometre."
+},
+{
+"id": 47,
+"c": "geography",
+"l": 0,
+"q": "Which river flows through Egypt?",
+"o": [
+"Amazon",
+"Tigris",
+"Nile",
+"Congo"
+],
+"a": 2,
+"f": "Most Egyptians live close to the Nile."
+},
+{
+"id": 48,
+"c": "geography",
+"l": 0,
+"q": "Which is the largest continent?",
+"o": [
+"Asia",
+"Africa",
+"Europe",
+"North America"
+],
+"a": 0,
+"f": "Asia is home to about 60% of the world's people."
+},
+{
+"id": 49,
+"c": "geography",
+"l": 2,
+"q": "Mount Kilimanjaro is in which country?",
+"o": [
+"Kenya",
+"Tanzania",
+"Uganda",
+"Ethiopia"
+],
+"a": 1,
+"f": "It is Africa's highest mountain."
+},
+{
+"id": 50,
+"c": "geography",
+"l": 0,
+"q": "What is the capital of Maharashtra?",
+"o": [
+"Mumbai",
+"Pune",
+"Nagpur",
+"Nashik"
+],
+"a": 0,
+"f": "Nagpur is Maharashtra's second (winter) capital."
+},
+{
+"id": 51,
+"c": "geography",
+"l": 2,
+"q": "Which strait separates India and Sri Lanka?",
+"o": [
+"Strait of Malacca",
+"Strait of Hormuz",
+"Strait of Gibraltar",
+"Palk Strait"
+],
+"a": 3,
+"f": "It is named after Robert Palk, a governor of Madras."
+},
+{
+"id": 52,
+"c": "geography",
+"l": 0,
+"q": "What is the capital of France?",
+"o": [
+"Lyon",
+"Marseille",
+"Paris",
+"Nice"
+],
+"a": 2,
+"f": "Paris is nicknamed the City of Light."
+},
+{
+"id": 53,
+"c": "geography",
+"l": 1,
+"q": "Which country has the most islands?",
+"o": [
+"Indonesia",
+"Philippines",
+"Japan",
+"Sweden"
+],
+"a": 3,
+"f": "Sweden has over 200,000 islands, most of them small and uninhabited."
+},
+{
+"id": 54,
+"c": "history",
+"l": 0,
+"q": "In which year did India gain independence?",
+"o": [
+"1945",
+"1950",
+"1947",
+"1952"
+],
+"a": 2,
+"f": "Independence Day is celebrated every 15 August."
+},
+{
+"id": 55,
+"c": "history",
+"l": 0,
+"q": "Who was the first person to walk on the Moon?",
+"o": [
+"Buzz Aldrin",
+"Neil Armstrong",
+"Yuri Gagarin",
+"Michael Collins"
+],
+"a": 1,
+"f": "Armstrong stepped onto the Moon on 20 July 1969 (21 July in India)."
+},
+{
+"id": 56,
+"c": "history",
+"l": 1,
+"q": "In which year did humans first land on the Moon?",
+"o": [
+"1965",
+"1972",
+"1969",
+"1975"
+],
+"a": 2,
+"f": "Apollo 11 landed in the Sea of Tranquility."
+},
+{
+"id": 57,
+"c": "history",
+"l": 0,
+"q": "Which emperor built the Taj Mahal?",
+"o": [
+"Akbar",
+"Babur",
+"Shah Jahan",
+"Aurangzeb"
+],
+"a": 2,
+"f": "He built it in memory of his wife, Mumtaz Mahal."
+},
+{
+"id": 58,
+"c": "history",
+"l": 1,
+"q": "When did India's Constitution come into effect?",
+"o": [
+"15 August 1947",
+"26 January 1950",
+"26 November 1949",
+"2 October 1950"
+],
+"a": 1,
+"f": "That is why India celebrates Republic Day on 26 January."
+},
+{
+"id": 59,
+"c": "history",
+"l": 0,
+"q": "Who was the first President of the United States?",
+"o": [
+"Abraham Lincoln",
+"Thomas Jefferson",
+"George Washington",
+"John Adams"
+],
+"a": 2,
+"f": "Washington took office in 1789."
+},
+{
+"id": 60,
+"c": "history",
+"l": 1,
+"q": "Who was granted the first US patent for the telephone in 1876?",
+"o": [
+"Alexander Graham Bell",
+"Thomas Edison",
+"Nikola Tesla",
+"Guglielmo Marconi"
+],
+"a": 0,
+"f": "Bell's first words on it were to his assistant, Mr Watson."
+},
+{
+"id": 61,
+"c": "history",
+"l": 1,
+"q": "Who was the first human in space?",
+"o": [
+"Neil Armstrong",
+"Yuri Gagarin",
+"Valentina Tereshkova",
+"John Glenn"
+],
+"a": 1,
+"f": "Gagarin orbited Earth on 12 April 1961."
+},
+{
+"id": 62,
+"c": "history",
+"l": 2,
+"q": "Which civilisation built Machu Picchu?",
+"o": [
+"Aztec",
+"Inca",
+"Maya",
+"Olmec"
+],
+"a": 1,
+"f": "It was built in the 15th century high in the Andes of Peru."
+},
+{
+"id": 63,
+"c": "history",
+"l": 0,
+"q": "In which year did World War II end?",
+"o": [
+"1918",
+"1945",
+"1939",
+"1950"
+],
+"a": 1,
+"f": "The war ended in Europe in May and in Asia in September 1945."
+},
+{
+"id": 64,
+"c": "history",
+"l": 0,
+"q": "Who was India's first Prime Minister?",
+"o": [
+"Mahatma Gandhi",
+"Sardar Patel",
+"Lal Bahadur Shastri",
+"Jawaharlal Nehru"
+],
+"a": 3,
+"f": "Nehru served as Prime Minister from 1947 to 1964."
+},
+{
+"id": 65,
+"c": "history",
+"l": 1,
+"q": "In which year did the Berlin Wall fall?",
+"o": [
+"1985",
+"1991",
+"1993",
+"1989"
+],
+"a": 3,
+"f": "Germany reunified less than a year later, in 1990."
+},
+{
+"id": 66,
+"c": "history",
+"l": 0,
+"q": "Who painted the Mona Lisa?",
+"o": [
+"Michelangelo",
+"Raphael",
+"Leonardo da Vinci",
+"Vincent van Gogh"
+],
+"a": 2,
+"f": "It hangs in the Louvre museum in Paris."
+},
+{
+"id": 67,
+"c": "history",
+"l": 2,
+"q": "In which year did Gandhi lead the Salt March to Dandi?",
+"o": [
+"1920",
+"1930",
+"1942",
+"1947"
+],
+"a": 1,
+"f": "The march began on 12 March 1930 and covered about 385 km."
+},
+{
+"id": 68,
+"c": "history",
+"l": 1,
+"q": "Who wrote India's national anthem, 'Jana Gana Mana'?",
+"o": [
+"Bankim Chandra Chatterjee",
+"Muhammad Iqbal",
+"Rabindranath Tagore",
+"Sarojini Naidu"
+],
+"a": 2,
+"f": "Tagore also wrote Bangladesh's national anthem."
+},
+{
+"id": 69,
+"c": "history",
+"l": 1,
+"q": "The ancient pyramids of Giza are in which country?",
+"o": [
+"Egypt",
+"Mexico",
+"Sudan",
+"Iraq"
+],
+"a": 0,
+"f": "The Great Pyramid was the tallest human-made structure for about 3,800 years."
+},
+{
+"id": 70,
+"c": "sports",
+"l": 0,
+"q": "How many players does a cricket team have on the field?",
+"o": [
+"9",
+"11",
+"10",
+"12"
+],
+"a": 1,
+"f": "A football (soccer) team also fields 11 players."
+},
+{
+"id": 71,
+"c": "sports",
+"l": 0,
+"q": "How many rings are on the Olympic flag?",
+"o": [
+"5",
+"4",
+"6",
+"7"
+],
+"a": 0,
+"f": "The rings stand for the union of the continents."
+},
+{
+"id": 72,
+"c": "sports",
+"l": 0,
+"q": "How many balls are in a standard cricket over?",
+"o": [
+"5",
+"8",
+"6",
+"10"
+],
+"a": 2,
+"f": "Some early cricket used 8-ball overs."
+},
+{
+"id": 73,
+"c": "sports",
+"l": 1,
+"q": "Which country won the 2022 FIFA World Cup?",
+"o": [
+"France",
+"Brazil",
+"Germany",
+"Argentina"
+],
+"a": 3,
+"f": "Argentina beat France on penalties in Qatar."
+},
+{
+"id": 74,
+"c": "sports",
+"l": 1,
+"q": "About how long is a marathon?",
+"o": [
+"21.1 km",
+"35 km",
+"42.2 km",
+"50 km"
+],
+"a": 2,
+"f": "21.1 km is a half marathon."
+},
+{
+"id": 75,
+"c": "sports",
+"l": 1,
+"q": "In tennis, what is a score of zero called?",
+"o": [
+"Love",
+"Nil",
+"Duck",
+"Zero"
+],
+"a": 0,
+"f": "One popular theory links it to the French word for egg, 'l'oeuf'."
+},
+{
+"id": 76,
+"c": "sports",
+"l": 1,
+"q": "In cricket, a batter out for zero has scored a…",
+"o": [
+"Love",
+"Duck",
+"Blank",
+"Egg"
+],
+"a": 1,
+"f": "Out first ball for zero is called a golden duck."
+},
+{
+"id": 77,
+"c": "sports",
+"l": 0,
+"q": "How many points is a basketball shot from beyond the arc?",
+"o": [
+"1",
+"2",
+"3",
+"4"
+],
+"a": 2,
+"f": "Free throws are worth 1 point each."
+},
+{
+"id": 78,
+"c": "sports",
+"l": 0,
+"q": "Which sport uses a shuttlecock?",
+"o": [
+"Tennis",
+"Badminton",
+"Squash",
+"Table tennis"
+],
+"a": 1,
+"f": "A top smash can travel faster than 400 km/h."
+},
+{
+"id": 79,
+"c": "sports",
+"l": 1,
+"q": "In which year did India win its first Cricket World Cup?",
+"o": [
+"1975",
+"1987",
+"2011",
+"1983"
+],
+"a": 3,
+"f": "Kapil Dev's team beat the West Indies at Lord's."
+},
+{
+"id": 80,
+"c": "sports",
+"l": 0,
+"q": "How many squares are on a chessboard?",
+"o": [
+"32",
+"81",
+"100",
+"64"
+],
+"a": 3,
+"f": "An 8 × 8 board makes 64 squares."
+},
+{
+"id": 81,
+"c": "sports",
+"l": 0,
+"q": "Which chess piece moves in an L shape?",
+"o": [
+"Bishop",
+"Rook",
+"Queen",
+"Knight"
+],
+"a": 3,
+"f": "The knight is the only piece that can jump over others."
+},
+{
+"id": 82,
+"c": "sports",
+"l": 2,
+"q": "How long is a cricket pitch, in yards?",
+"o": [
+"20",
+"22",
+"24",
+"25"
+],
+"a": 1,
+"f": "That is about 20.12 metres."
+},
+{
+"id": 83,
+"c": "sports",
+"l": 0,
+"q": "The Summer Olympics are usually held every how many years?",
+"o": [
+"2",
+"3",
+"4",
+"5"
+],
+"a": 2,
+"f": "The Tokyo 2020 Games were delayed to 2021."
+},
+{
+"id": 84,
+"c": "movies",
+"l": 1,
+"q": "How many keys does a standard piano have?",
+"o": [
+"76",
+"88",
+"81",
+"96"
+],
+"a": 1,
+"f": "52 white keys and 36 black keys."
+},
+{
+"id": 85,
+"c": "movies",
+"l": 1,
+"q": "How many basic notes (swaras) are in Indian classical music?",
+"o": [
+"5",
+"7",
+"8",
+"12"
+],
+"a": 1,
+"f": "Sa, Re, Ga, Ma, Pa, Dha, Ni."
+},
+{
+"id": 86,
+"c": "movies",
+"l": 1,
+"q": "'Jai Ho' won the Oscar for Best Original Song for which film?",
+"o": [
+"Lagaan",
+"Life of Pi",
+"Slumdog Millionaire",
+"RRR"
+],
+"a": 2,
+"f": "A. R. Rahman won two Oscars for that film."
+},
+{
+"id": 87,
+"c": "movies",
+"l": 1,
+"q": "Which song from RRR won the Oscar for Best Original Song?",
+"o": [
+"Jai Ho",
+"Chaiyya Chaiyya",
+"Kesariya",
+"Naatu Naatu"
+],
+"a": 3,
+"f": "It won at the 2023 Academy Awards."
+},
+{
+"id": 88,
+"c": "movies",
+"l": 2,
+"q": "Who composed the music for the 1992 film 'Roja'?",
+"o": [
+"Ilaiyaraaja",
+"R. D. Burman",
+"Pritam",
+"A. R. Rahman"
+],
+"a": 3,
+"f": "'Roja' was A. R. Rahman's first film score."
+},
+{
+"id": 89,
+"c": "movies",
+"l": 0,
+"q": "What is the name of Harry Potter's school?",
+"o": [
+"Durmstrang",
+"Beauxbatons",
+"Hogwarts",
+"Rivendell"
+],
+"a": 2,
+"f": "Its full name is Hogwarts School of Witchcraft and Wizardry."
+},
+{
+"id": 90,
+"c": "movies",
+"l": 1,
+"q": "How many members does the K-pop group BTS have?",
+"o": [
+"5",
+"7",
+"6",
+"9"
+],
+"a": 1,
+"f": "BTS debuted in 2013."
+},
+{
+"id": 91,
+"c": "movies",
+"l": 1,
+"q": "Which band recorded 'Bohemian Rhapsody'?",
+"o": [
+"The Beatles",
+"Queen",
+"ABBA",
+"Pink Floyd"
+],
+"a": 1,
+"f": "The song came out in 1975."
+},
+{
+"id": 92,
+"c": "movies",
+"l": 0,
+"q": "Which animated film features a clownfish named Nemo?",
+"o": [
+"Shark Tale",
+"Moana",
+"The Little Mermaid",
+"Finding Nemo"
+],
+"a": 3,
+"f": "It was made by Pixar and released in 2003."
+},
+{
+"id": 93,
+"c": "movies",
+"l": 1,
+"q": "How many lines does a standard music staff have?",
+"o": [
+"5",
+"4",
+"6",
+"7"
+],
+"a": 0,
+"f": "Notes sit on the lines and in the spaces between them."
+},
+{
+"id": 94,
+"c": "words",
+"l": 0,
+"q": "What is the opposite of 'ancient'?",
+"o": [
+"Modern",
+"Old",
+"Antique",
+"Historic"
+],
+"a": 0,
+"f": "'Ancient' comes from a Latin word meaning 'before'."
+},
+{
+"id": 95,
+"c": "words",
+"l": 0,
+"q": "Which word means the same as 'happy'?",
+"o": [
+"Joyful",
+"Gloomy",
+"Tired",
+"Angry"
+],
+"a": 0,
+"f": "Synonyms are words with the same or similar meaning."
+},
+{
+"id": 96,
+"c": "words",
+"l": 0,
+"q": "How many letters are in the English alphabet?",
+"o": [
+"24",
+"26",
+"25",
+"27"
+],
+"a": 1,
+"f": "There are 5 vowels: A, E, I, O, U."
+},
+{
+"id": 97,
+"c": "words",
+"l": 1,
+"q": "What is a word that reads the same backwards called?",
+"o": [
+"Anagram",
+"Palindrome",
+"Acronym",
+"Homonym"
+],
+"a": 1,
+"f": "'Level', 'radar' and 'madam' are palindromes."
+},
+{
+"id": 98,
+"c": "words",
+"l": 1,
+"q": "What does 'Suryoday' mean in Hindi?",
+"o": [
+"Sunset",
+"Moonlight",
+"Sky",
+"Sunrise"
+],
+"a": 3,
+"f": "'Suryast' means sunset."
+},
+{
+"id": 99,
+"c": "words",
+"l": 0,
+"q": "What is the plural of 'mouse' (the animal)?",
+"o": [
+"Mice",
+"Mouses",
+"Meese",
+"Mousen"
+],
+"a": 0,
+"f": "Computer mice are also usually called 'mice'."
+},
+{
+"id": 100,
+"c": "words",
+"l": 1,
+"q": "Which of these is spelled correctly?",
+"o": [
+"Accomodate",
+"Acommodate",
+"Acomodate",
+"Accommodate"
+],
+"a": 3,
+"f": "Tip: it has two Cs and two Ms."
+},
+{
+"id": 101,
+"c": "words",
+"l": 2,
+"q": "What does 'ephemeral' mean?",
+"o": [
+"Lasting a very long time",
+"Very large",
+"Very loud",
+"Lasting a very short time"
+],
+"a": 3,
+"f": "A morning dew drop is ephemeral."
+},
+{
+"id": 102,
+"c": "words",
+"l": 0,
+"q": "'Bonjour' means 'hello' in which language?",
+"o": [
+"Spanish",
+"Italian",
+"German",
+"French"
+],
+"a": 3,
+"f": "'Hola' is Spanish, 'Ciao' is Italian."
+},
+{
+"id": 103,
+"c": "words",
+"l": 0,
+"q": "What does 'ASAP' stand for?",
+"o": [
+"Always say a prayer",
+"As simple as possible",
+"As soon as possible",
+"After school and play"
+],
+"a": 2,
+"f": "It's an acronym: a word made from first letters."
+},
+{
+"id": 104,
+"c": "words",
+"l": 1,
+"q": "What is the opposite of 'generous'?",
+"o": [
+"Selfish",
+"Kind",
+"Giving",
+"Helpful"
+],
+"a": 0,
+"f": "Antonyms are words with opposite meanings."
+},
+{
+"id": 105,
+"c": "words",
+"l": 2,
+"q": "What is a word formed by rearranging the letters of another word called?",
+"o": [
+"Anagram",
+"Palindrome",
+"Synonym",
+"Homophone"
+],
+"a": 0,
+"f": "'Listen' is an anagram of 'silent'."
+},
+{
+"id": 106,
+"c": "food",
+"l": 0,
+"q": "Which fruit is called the 'king of fruits' in India?",
+"o": [
+"Banana",
+"Apple",
+"Mango",
+"Jackfruit"
+],
+"a": 2,
+"f": "The mango is India's national fruit."
+},
+{
+"id": 107,
+"c": "food",
+"l": 0,
+"q": "What is the main ingredient of guacamole?",
+"o": [
+"Tomato",
+"Peas",
+"Avocado",
+"Cucumber"
+],
+"a": 2,
+"f": "Guacamole comes from Mexico."
+},
+{
+"id": 108,
+"c": "food",
+"l": 1,
+"q": "Which country is most associated with sushi?",
+"o": [
+"Japan",
+"China",
+"Korea",
+"Thailand"
+],
+"a": 0,
+"f": "Sushi is about the vinegared rice, not just raw fish."
+},
+{
+"id": 109,
+"c": "food",
+"l": 2,
+"q": "What gives turmeric its yellow colour?",
+"o": [
+"Capsaicin",
+"Saffron",
+"Curcumin",
+"Carotene"
+],
+"a": 2,
+"f": "Capsaicin is what makes chillies hot."
+},
+{
+"id": 110,
+"c": "food",
+"l": 1,
+"q": "Which country produces the most mangoes?",
+"o": [
+"China",
+"Mexico",
+"Brazil",
+"India"
+],
+"a": 3,
+"f": "India grows hundreds of mango varieties, like Alphonso and Kesar."
+},
+{
+"id": 111,
+"c": "food",
+"l": 0,
+"q": "Paneer is made from what?",
+"o": [
+"Soy",
+"Milk",
+"Wheat",
+"Rice"
+],
+"a": 1,
+"f": "Paneer is made by curdling hot milk with lemon juice or vinegar."
+},
+{
+"id": 112,
+"c": "food",
+"l": 1,
+"q": "Which nut is used to make marzipan?",
+"o": [
+"Cashew",
+"Walnut",
+"Peanut",
+"Almond"
+],
+"a": 3,
+"f": "Marzipan is almond meal mixed with sugar."
+},
+{
+"id": 113,
+"c": "food",
+"l": 0,
+"q": "Which drink is made from roasted beans?",
+"o": [
+"Coffee",
+"Tea",
+"Lassi",
+"Lemonade"
+],
+"a": 0,
+"f": "Coffee 'beans' are actually the seeds of a fruit called a coffee cherry."
+},
+{
+"id": 114,
+"c": "food",
+"l": 0,
+"q": "Pizza Margherita comes from which country?",
+"o": [
+"France",
+"USA",
+"Italy",
+"Spain"
+],
+"a": 2,
+"f": "Its colours (tomato, mozzarella, basil) match the Italian flag."
+},
+{
+"id": 115,
+"c": "food",
+"l": 1,
+"q": "Which of these chillies is the hottest?",
+"o": [
+"Jalapeño",
+"Bhut jolokia",
+"Bell pepper",
+"Kashmiri chilli"
+],
+"a": 1,
+"f": "The bhut jolokia (ghost pepper) comes from Northeast India."
+},
+{
+"id": 116,
+"c": "food",
+"l": 1,
+"q": "What is the main ingredient of hummus?",
+"o": [
+"Chickpeas",
+"Lentils",
+"Kidney beans",
+"Green peas"
+],
+"a": 0,
+"f": "Hummus also uses tahini, made from sesame seeds."
+},
+{
+"id": 117,
+"c": "food",
+"l": 0,
+"q": "What are dried grapes called?",
+"o": [
+"Prunes",
+"Dates",
+"Raisins",
+"Figs"
+],
+"a": 2,
+"f": "Dried plums are called prunes."
+}
+]

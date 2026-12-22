@@ -1,0 +1,30 @@
+[
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/xml_widget_info.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/xml/widget_info.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/layout_widget_next_alarm.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/layout/widget_next_alarm.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/xml_file_paths.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/drawable_ic_stat_sun.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/drawable/ic_stat_sun.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/drawable_widget_bg.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/drawable/widget_bg.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.daybreak.alarm.app-debug-58:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.daybreak.alarm.app-main-60:/mipmap-anydpi-v26/ic_launcher.xml"
+    }
+]
