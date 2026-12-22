@@ -248,7 +248,7 @@ private fun PlanProgress(p: RiserPlan, onBack: () -> Unit) {
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
                 drawArc(Color.White.copy(alpha = 0.1f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-                drawArc(
+                if (started) drawArc(
                     Brush.sweepGradient(listOf(Palette.Peach, Palette.Amber, Color(0xFFFFF0C2), Palette.Peach)),
                     -90f, 360f * progress.coerceAtLeast(0.02f), false, Offset(inset, inset), arcSize,
                     style = Stroke(stroke, cap = StrokeCap.Round),

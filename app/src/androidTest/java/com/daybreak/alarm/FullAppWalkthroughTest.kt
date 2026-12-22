@@ -126,7 +126,7 @@ class FullAppWalkthroughTest {
         snap("settings")
         scrollTo(By.text("Topics"))
         snap("settings_more")
-        device.findObject(By.desc("Back")).click()
+        device.pressBack()
 
         // 8. Real alarm: ring with the screen off, answer, good morning
         val id = Graph.alarms.newId()
