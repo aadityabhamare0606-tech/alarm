@@ -41,10 +41,14 @@ class FullAppWalkthroughTest {
     private fun must(sel: BySelector, what: String, ms: Long = 8_000): UiObject2 =
         waitFor(sel, ms).also { assertNotNull("Not found: $what", it) }!!
 
+    /** Swipe the page (low on the screen, away from the time wheels) until [sel] shows up. */
     private fun scrollTo(sel: BySelector): UiObject2? {
-        repeat(6) {
+        repeat(8) {
             device.findObject(sel)?.let { return it }
-            device.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.6f) ?: return null
+            val w = device.displayWidth
+            val h = device.displayHeight
+            device.swipe(w / 2, (h * 0.82).toInt(), w / 2, (h * 0.38).toInt(), 25)
+            Thread.sleep(500)
         }
         return device.findObject(sel)
     }
