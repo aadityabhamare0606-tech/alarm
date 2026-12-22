@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -113,6 +114,7 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
     val settings = remember { Graph.settings.settings.value }
     val today = remember { LocalDate.now().toEpochDay() }
     val dailyAvailable = alarm?.mission == Mission.QUESTION && settings.dailyDoneDay != today
+    val note = remember { alarm?.note.orEmpty() }
 
     var phase by remember { mutableStateOf(Phase.RINGING) }
     var level by remember { mutableIntStateOf(alarm?.difficulty ?: 1) }
@@ -206,6 +208,12 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
         }
     }
 
+    LaunchedEffect(phase) {
+        if (phase == Phase.MORNING && note.isNotBlank() && startKind != Kind.TEST) {
+            Graph.alarms.get(alarmId)?.let { Graph.alarms.saveOnly(it.copy(note = "")) }
+        }
+    }
+
     val skyHour by animateFloatAsState(
         targetValue = when (phase) {
             Phase.RINGING -> 5.2f
@@ -226,7 +234,17 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
             label = "phase",
         ) { p ->
             when (p) {
-                Phase.RINGING -> RingingContent(
+                Phase.RINGING -> if (alarm?.reminder == true) ReminderContent(
+                    label = alarm.label,
+                    onDone = {
+                        AlarmService.send(ctx, AlarmService.ACTION_STOP)
+                        onFinish()
+                    },
+                    onLater = {
+                        AlarmService.send(ctx, AlarmService.ACTION_SNOOZE)
+                        onFinish()
+                    },
+                ) else RingingContent(
                     label = alarm?.label.orEmpty(),
                     mission = alarm?.mission ?: Mission.QUESTION,
                     dailyAvailable = dailyAvailable,
@@ -237,7 +255,7 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
                     onPrimary = {
                         if (alarm?.mission == Mission.NONE) {
                             AlarmService.send(ctx, AlarmService.ACTION_STOP)
-                            onFinish()
+                            if (note.isNotBlank()) phase = Phase.MORNING else onFinish()
                         } else {
                             pickQuestion(first = true)
                             phase = Phase.QUESTION
@@ -273,6 +291,7 @@ fun RingRoute(activity: Activity, alarmId: Int, onFinish: () -> Unit) {
                 )
 
                 Phase.MORNING -> MorningContent(
+                    note = note,
                     wakeCheckNote = when {
                         alarm == null || !alarm.wakeCheck || alarm.oneShot || startKind == Kind.RECHECK -> null
                         startKind == Kind.TEST -> "Wake check in 30 sec"
@@ -368,6 +387,46 @@ private fun RingingContent(
             canWatchAd -> GhostButton("Snooze · ad", Modifier.fillMaxWidth(), color = Palette.TextDim, onClick = onWatchAd)
             else -> Spacer(Modifier.height(54.dp))
         }
+        Spacer(Modifier.height(28.dp))
+    }
+}
+
+@Composable
+private fun ReminderContent(label: String, onDone: () -> Unit, onLater: () -> Unit) {
+    val ctx = LocalContext.current
+    val now by rememberNow(1_000L)
+    val pulse = rememberInfiniteTransition(label = "bell")
+    val tilt by pulse.animateFloat(
+        initialValue = -12f,
+        targetValue = 12f,
+        animationSpec = infiniteRepeatable(tween(220), RepeatMode.Reverse),
+        label = "bellTilt",
+    )
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.weight(1f))
+        Text("🔔", fontSize = 72.sp, modifier = Modifier.rotate(tilt))
+        Spacer(Modifier.height(28.dp))
+        Text(
+            label.ifBlank { "Reminder" },
+            color = Palette.Text,
+            fontSize = 34.sp,
+            lineHeight = 40.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(formatClock(ctx, now), color = Palette.TextDim, fontSize = 18.sp)
+        Spacer(Modifier.weight(1.3f))
+        PrimaryButton("Done", Modifier.fillMaxWidth(), onClick = onDone)
+        Spacer(Modifier.height(12.dp))
+        GhostButton("Later · 10 min", Modifier.fillMaxWidth(), onClick = onLater)
         Spacer(Modifier.height(28.dp))
     }
 }
@@ -495,6 +554,7 @@ private fun OptionButton(text: String, state: OptionState, onClick: () -> Unit) 
 
 @Composable
 private fun MorningContent(
+    note: String,
     wakeCheckNote: String?,
     result: MorningResult?,
     fact: String,
@@ -521,10 +581,37 @@ private fun MorningContent(
     ) {
         Spacer(Modifier.height(64.dp))
         Text("Good morning", color = Palette.Text, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(28.dp))
-        Text("🔥", fontSize = 48.sp)
-        Text("$streak", fontSize = 80.sp, fontWeight = FontWeight.Thin, color = Palette.Glow)
-        Text(if (streakTarget == 1) "day" else "days", color = Palette.TextDim, fontSize = 16.sp)
+
+        if (note.isNotBlank()) {
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(listOf(Palette.Amber.copy(alpha = 0.32f), Palette.Peach.copy(alpha = 0.18f))),
+                        RoundedCornerShape(24.dp),
+                    )
+                    .border(1.dp, Palette.Amber.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
+                    .padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("📝", fontSize = 26.sp)
+                Text(
+                    note,
+                    color = Palette.Text,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 14.dp),
+                )
+            }
+        }
+
+        if (result != null) {
+            Spacer(Modifier.height(28.dp))
+            Text("🔥", fontSize = 48.sp)
+            Text("$streak", fontSize = 80.sp, fontWeight = FontWeight.Thin, color = Palette.Glow)
+            Text(if (streakTarget == 1) "day" else "days", color = Palette.TextDim, fontSize = 16.sp)
+        }
 
         if (fact.isNotBlank()) {
             Spacer(Modifier.height(28.dp))
@@ -548,7 +635,7 @@ private fun MorningContent(
 
         Spacer(Modifier.height(32.dp))
         PrimaryButton("Done", Modifier.fillMaxWidth(), onClick = onDone)
-        Text(
+        if (result != null) Text(
             "Share",
             color = Palette.TextDim,
             fontSize = 15.sp,

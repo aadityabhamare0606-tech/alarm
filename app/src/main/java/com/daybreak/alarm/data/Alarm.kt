@@ -10,6 +10,9 @@ enum class Mission { QUESTION, MATH, NONE }
  * One alarm. [days] uses ISO day numbers: 1 = Monday ... 7 = Sunday. Empty = rings once.
  * [skipUntil]: any occurrence at or before this time is skipped ("Skip next").
  * [oneShot]: naps and tests, removed after they ring.
+ * [note]: one line shown on the Good morning screen, cleared once seen.
+ * [reminder]: a loud named reminder instead of a wake-up alarm.
+ * [date]: epoch day for a one-time reminder (0 = next time the clock reaches hour:minute).
  */
 data class Alarm(
     val id: Int,
@@ -26,6 +29,9 @@ data class Alarm(
     val vibrate: Boolean = true,
     val skipUntil: Long = 0L,
     val oneShot: Boolean = false,
+    val note: String = "",
+    val reminder: Boolean = false,
+    val date: Long = 0L,
 ) {
     val isRepeating: Boolean get() = days.isNotEmpty()
     val minuteOfDay: Int get() = hour * 60 + minute
@@ -45,6 +51,9 @@ data class Alarm(
         put("vib", vibrate)
         put("skip", skipUntil)
         put("shot", oneShot)
+        put("note", note)
+        put("rem", reminder)
+        put("date", date)
     }
 
     companion object {
@@ -68,6 +77,9 @@ data class Alarm(
                 vibrate = o.optBoolean("vib", true),
                 skipUntil = o.optLong("skip", 0L),
                 oneShot = o.optBoolean("shot", false),
+                note = o.optString("note", ""),
+                reminder = o.optBoolean("rem", false),
+                date = o.optLong("date", 0L),
             )
         }
     }

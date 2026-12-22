@@ -63,6 +63,10 @@ import java.util.Locale
 
 @Composable
 fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
+    if (initial.reminder) {
+        ReminderEditScreen(initial, isNew, onClose)
+        return
+    }
     val ctx = LocalContext.current
     val use24 = remember { is24h(ctx) }
 
@@ -70,6 +74,7 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
     var minute by remember { mutableIntStateOf(initial.minute) }
     var days by remember { mutableStateOf(initial.days) }
     var label by remember { mutableStateOf(initial.label) }
+    var note by remember { mutableStateOf(initial.note) }
     var mission by remember { mutableStateOf(initial.mission) }
     var difficulty by remember { mutableIntStateOf(initial.difficulty) }
     var snoozeLimit by remember { mutableIntStateOf(initial.snoozeLimit) }
@@ -84,6 +89,7 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
         minute = minute,
         days = days,
         label = label.trim(),
+        note = note.trim(),
         mission = mission,
         difficulty = difficulty,
         snoozeLimit = snoozeLimit,
@@ -203,6 +209,25 @@ fun EditAlarmScreen(initial: Alarm, isNew: Boolean, onClose: () -> Unit) {
                         days = if (d in days) days - d else days + d
                     }
                 }
+            }
+
+            // Morning note: one line shown after you wake up
+            Spacer(Modifier.height(20.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .glass(RoundedCornerShape(18.dp))
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                if (note.isEmpty()) Text("📝  Note for the morning", color = Palette.TextFaint, fontSize = 16.sp)
+                BasicTextField(
+                    value = note,
+                    onValueChange = { if (it.length <= 60) note = it },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Palette.Text, fontSize = 16.sp),
+                    cursorBrush = SolidColor(Palette.Amber),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             // How to stop

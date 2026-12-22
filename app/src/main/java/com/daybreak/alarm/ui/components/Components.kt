@@ -265,7 +265,7 @@ fun rememberTilt(enabled: Boolean): State<Offset> {
     return state
 }
 
-enum class Glyph { BACK, CLOSE, SETTINGS, PLUS, SHARE }
+enum class Glyph { BACK, CLOSE, SETTINGS, PLUS, SHARE, MOON, PLAY, STOP }
 
 /** Small hand-drawn line icon. */
 @Composable
@@ -287,6 +287,30 @@ fun GlyphIcon(glyph: Glyph, modifier: Modifier = Modifier, color: Color = Palett
                     drawCircle(color, radius = 3.2.dp.toPx(), center = Offset(k * s, y * s))
                 }
             }
+            Glyph.MOON -> {
+                val moon = androidx.compose.ui.graphics.Path().apply {
+                    addOval(androidx.compose.ui.geometry.Rect(Offset(s * 0.5f, s * 0.5f), s * 0.4f))
+                }
+                val bite = androidx.compose.ui.graphics.Path().apply {
+                    addOval(androidx.compose.ui.geometry.Rect(Offset(s * 0.68f, s * 0.36f), s * 0.34f))
+                }
+                val crescent = androidx.compose.ui.graphics.Path().apply {
+                    op(moon, bite, androidx.compose.ui.graphics.PathOperation.Difference)
+                }
+                drawPath(crescent, color)
+            }
+            Glyph.PLAY -> {
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(s * 0.28f, s * 0.15f); lineTo(s * 0.88f, s * 0.5f); lineTo(s * 0.28f, s * 0.85f); close()
+                }
+                drawPath(p, color)
+            }
+            Glyph.STOP -> drawRoundRect(
+                color,
+                topLeft = Offset(s * 0.2f, s * 0.2f),
+                size = androidx.compose.ui.geometry.Size(s * 0.6f, s * 0.6f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.1f),
+            )
             Glyph.SHARE -> { line(0.5f, 0.12f, 0.5f, 0.62f); line(0.5f, 0.12f, 0.3f, 0.32f); line(0.5f, 0.12f, 0.7f, 0.32f)
                 line(0.18f, 0.5f, 0.18f, 0.88f); line(0.18f, 0.88f, 0.82f, 0.88f); line(0.82f, 0.88f, 0.82f, 0.5f) }
         }
@@ -295,12 +319,12 @@ fun GlyphIcon(glyph: Glyph, modifier: Modifier = Modifier, color: Color = Palett
 
 /** Round glass button holding one icon. */
 @Composable
-fun IconCircle(glyph: Glyph, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun IconCircle(glyph: Glyph, modifier: Modifier = Modifier, active: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier
             .size(46.dp)
-            .glass(CircleShape)
+            .then(if (active) Modifier.background(Palette.Amber, CircleShape) else Modifier.glass(CircleShape))
             .bounceClick(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { GlyphIcon(glyph) }
+    ) { GlyphIcon(glyph, color = if (active) Color(0xFF1A1206) else Palette.Text) }
 }

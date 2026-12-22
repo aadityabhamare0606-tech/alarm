@@ -110,6 +110,7 @@ class AlarmService : Service() {
         val title = alarm?.label?.ifBlank { null }
             ?: com.daybreak.alarm.ui.formatClock(this, System.currentTimeMillis())
         val text = when {
+            alarm?.reminder == true -> "Reminder"
             kind == Kind.RECHECK -> "Still asleep?"
             alarm?.mission == com.daybreak.alarm.data.Mission.NONE -> "Tap to stop"
             else -> "Tap to wake up"
@@ -129,6 +130,7 @@ class AlarmService : Service() {
         }
 
         stopOutputs()
+        SleepSoundService.stop(this) // never keep rain playing over an alarm
         currentId = id
         currentKind = kind
         startedAt = System.currentTimeMillis()
@@ -199,8 +201,10 @@ class AlarmService : Service() {
             setSnoozes(this, id, 0)
             val alarm = Graph.alarms.get(id)
             if (dismissed && alarm != null) {
-                if (alarm.oneShot) {
+                if (alarm.oneShot || (alarm.reminder && !alarm.isRepeating)) {
                     Graph.alarms.delete(alarm.id)
+                } else if (alarm.reminder) {
+                    Unit
                 } else if (alarm.wakeCheck) {
                     when (kind) {
                         // Test alarms check after 30 seconds so you can try the feature right away.

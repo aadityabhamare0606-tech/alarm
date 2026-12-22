@@ -35,7 +35,7 @@ class NextAlarmWidget : AppWidgetProvider() {
         private fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val views = RemoteViews(context.packageName, R.layout.widget_next_alarm)
             val now = System.currentTimeMillis()
-            val next = AlarmScheduler.nextOverall(Graph.alarms.alarms.value, now)
+            val next = AlarmScheduler.nextWake(Graph.alarms.alarms.value, now)
             val streak = streakOf(Graph.stats.records.value, LocalDate.now().toEpochDay())
             if (next != null) {
                 views.setTextViewText(R.id.widget_time, formatClock(context, next.second))

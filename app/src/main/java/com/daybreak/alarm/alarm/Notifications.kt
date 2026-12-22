@@ -89,7 +89,7 @@ object Notifications {
     fun showBedtime(ctx: Context) {
         if (!canPost(ctx)) return
         val s = Graph.settings.settings.value
-        val next = AlarmScheduler.nextOverall(Graph.alarms.alarms.value.filter { !it.oneShot }) ?: return
+        val next = AlarmScheduler.nextWake(Graph.alarms.alarms.value.filter { !it.oneShot }) ?: return
         val n = NotificationCompat.Builder(ctx, INFO_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_sun)
             .setColor(ACCENT)

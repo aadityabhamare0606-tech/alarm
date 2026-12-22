@@ -22,6 +22,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.draw.rotate
+import com.daybreak.alarm.alarm.SleepSoundService
+import com.daybreak.alarm.ui.components.SectionLabel
+import com.daybreak.alarm.ui.edit.newReminder
+import com.daybreak.alarm.ui.formatClock
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,15 +74,22 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @Composable
-fun HomeScreen(onEdit: (Alarm, Boolean) -> Unit, onOpenSettings: () -> Unit, onOpenStreak: () -> Unit) {
+fun HomeScreen(
+    onEdit: (Alarm, Boolean) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenStreak: () -> Unit,
+    onOpenSleep: () -> Unit,
+) {
     val ctx = LocalContext.current
     val alarms by Graph.alarms.alarms.collectAsState()
     val settings by Graph.settings.settings.collectAsState()
     val records by Graph.stats.records.collectAsState()
     val now by rememberNow(15_000L)
     val tilt by rememberTilt(settings.motion)
+    val sleeping by SleepSoundService.state.collectAsState()
+    var menuOpen by remember { mutableStateOf(false) }
 
-    val next = remember(alarms, now, settings.pauseUntil) { AlarmScheduler.nextOverall(alarms, now) }
+    val next = remember(alarms, now, settings.pauseUntil) { AlarmScheduler.nextWake(alarms, now) }
     val streak = remember(records, now) { streakOf(records, LocalDate.now().toEpochDay()) }
     val issues = remember(now) { criticalIssueCount(ctx) }
     val paused = settings.pauseUntil > now
@@ -93,6 +117,8 @@ fun HomeScreen(onEdit: (Alarm, Boolean) -> Unit, onOpenSettings: () -> Unit, onO
                     Chip("⚠ Fix", Palette.Rose, onClick = onOpenSettings)
                     Spacer(Modifier.width(10.dp))
                 }
+                IconCircle(Glyph.MOON, active = sleeping != null, onClick = onOpenSleep)
+                Spacer(Modifier.width(10.dp))
                 IconCircle(Glyph.SETTINGS, onClick = onOpenSettings)
             }
 
@@ -122,19 +148,55 @@ fun HomeScreen(onEdit: (Alarm, Boolean) -> Unit, onOpenSettings: () -> Unit, onO
                 }
             }
 
-            alarms.forEach { a ->
+            alarms.filter { !it.reminder }.forEach { a ->
                 AlarmRow(a, onToggle = { on -> Graph.alarms.setEnabled(a, on) }, onClick = { onEdit(a, false) })
                 Spacer(Modifier.height(12.dp))
+            }
+
+            val reminders = alarms.filter { it.reminder }
+                .sortedBy { AlarmScheduler.nextTrigger(it, now) ?: Long.MAX_VALUE }
+            if (reminders.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                SectionLabel("Reminders")
+                Spacer(Modifier.height(12.dp))
+                reminders.forEach { r ->
+                    ReminderRow(r, now, onToggle = { on -> Graph.alarms.setEnabled(r, on) }, onClick = { onEdit(r, false) })
+                    Spacer(Modifier.height(10.dp))
+                }
             }
             Spacer(Modifier.height(140.dp))
         }
 
+        // + menu: dim the screen and offer Alarm or Reminder
+        AnimatedVisibility(menuOpen, enter = fadeIn(), exit = fadeOut()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { menuOpen = false },
+            )
+        }
+        AnimatedVisibility(
+            menuOpen,
+            enter = fadeIn() + slideInVertically { it / 3 },
+            exit = fadeOut() + slideOutVertically { it / 3 },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 116.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MenuButton("⏰", "Alarm") { menuOpen = false; onEdit(newAlarm(), true) }
+                MenuButton("🔔", "Reminder") { menuOpen = false; onEdit(newReminder(Graph.alarms.newId()), true) }
+            }
+        }
         AddButton(
-            Modifier
+            open = menuOpen,
+            modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(bottom = 28.dp),
-        ) { onEdit(newAlarm(), true) }
+        ) { menuOpen = !menuOpen }
     }
 }
 
@@ -172,7 +234,7 @@ private fun AlarmRow(alarm: Alarm, onToggle: (Boolean) -> Unit, onClick: () -> U
                 }
             }
             Text(
-                alarm.label.ifBlank { daysLabel(alarm.days) },
+                alarm.label.ifBlank { daysLabel(alarm.days) } + if (alarm.note.isNotBlank()) "  ·  📝" else "",
                 color = Palette.TextDim,
                 fontSize = 14.sp,
             )
@@ -181,9 +243,69 @@ private fun AlarmRow(alarm: Alarm, onToggle: (Boolean) -> Unit, onClick: () -> U
     }
 }
 
-/** Big glowing round + button. */
 @Composable
-private fun AddButton(modifier: Modifier, onClick: () -> Unit) {
+private fun ReminderRow(r: Alarm, now: Long, onToggle: (Boolean) -> Unit, onClick: () -> Unit) {
+    val ctx = LocalContext.current
+    val at = AlarmScheduler.nextTrigger(r, now)
+    val time = formatClock(ctx, java.time.LocalTime.of(r.hour, r.minute))
+    val whenText = when {
+        r.isRepeating -> "${daysLabel(r.days)} · $time"
+        at == null -> "Missed · $time"
+        else -> {
+            val d = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
+            val today = LocalDate.now()
+            val day = when (d) {
+                today -> "Today"
+                today.plusDays(1) -> "Tomorrow"
+                else -> d.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
+            }
+            "$day · $time"
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .glass(RoundedCornerShape(22.dp))
+            .bounceClick(haptic = false, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("🔔", fontSize = 22.sp, modifier = Modifier.alpha(if (r.enabled) 1f else 0.4f))
+        Column(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = 14.dp)
+                .alpha(if (r.enabled) 1f else 0.4f),
+        ) {
+            Text(r.label, color = Palette.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(whenText, color = Palette.TextDim, fontSize = 13.sp)
+        }
+        GlowSwitch(r.enabled, onToggle)
+    }
+}
+
+@Composable
+private fun MenuButton(emoji: String, text: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .width(200.dp)
+            .height(58.dp)
+            .background(Color(0xF01A1D38), RoundedCornerShape(29.dp))
+            .glass(RoundedCornerShape(29.dp))
+            .bounceClick(onClick = onClick)
+            .padding(horizontal = 22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(emoji, fontSize = 22.sp)
+        Spacer(Modifier.width(14.dp))
+        Text(text, color = Palette.Text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Big glowing round + button; turns into × while the menu is open. */
+@Composable
+private fun AddButton(open: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val angle by animateFloatAsState(if (open) 45f else 0f, label = "plus")
     Box(
         modifier
             .size(72.dp)
@@ -192,6 +314,6 @@ private fun AddButton(modifier: Modifier, onClick: () -> Unit) {
             .bounceClick(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        GlyphIcon(Glyph.PLUS, Modifier.size(26.dp), color = Color(0xFF1A1206))
+        GlyphIcon(Glyph.PLUS, Modifier.size(26.dp).rotate(angle), color = Color(0xFF1A1206))
     }
 }

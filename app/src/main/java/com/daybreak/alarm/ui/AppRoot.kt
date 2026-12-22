@@ -21,9 +21,10 @@ import com.daybreak.alarm.ui.edit.EditAlarmScreen
 import com.daybreak.alarm.ui.home.HomeScreen
 import com.daybreak.alarm.ui.insights.InsightsScreen
 import com.daybreak.alarm.ui.settings.SettingsScreen
+import com.daybreak.alarm.ui.sleep.SleepScreen
 import com.daybreak.alarm.ui.theme.Palette
 
-/** 0 = home, 1 = streak, 2 = settings. Edit sits on top of home. */
+/** 0 = home, 1 = streak, 2 = settings, 3 = sleep. Edit sits on top of home. */
 private data class Screen(val page: Int, val edit: Alarm? = null, val isNew: Boolean = false)
 
 @Composable
@@ -45,10 +46,12 @@ fun AppRoot() {
                 s.edit != null -> EditAlarmScreen(initial = s.edit, isNew = s.isNew, onClose = home)
                 s.page == 1 -> InsightsScreen(onBack = home)
                 s.page == 2 -> SettingsScreen(onBack = home)
+                s.page == 3 -> SleepScreen(onBack = home)
                 else -> HomeScreen(
                     onEdit = { alarm, isNew -> screen = Screen(0, alarm, isNew) },
                     onOpenSettings = { screen = Screen(2) },
                     onOpenStreak = { screen = Screen(1) },
+                    onOpenSleep = { screen = Screen(3) },
                 )
             }
         }

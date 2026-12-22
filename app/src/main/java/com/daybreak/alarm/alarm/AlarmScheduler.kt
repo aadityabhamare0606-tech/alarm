@@ -37,6 +37,11 @@ object AlarmScheduler {
     ): Long? {
         if (!alarm.enabled) return null
         val zone = ZoneId.systemDefault()
+        if (!alarm.isRepeating && alarm.date > 0L) {
+            val ms = java.time.LocalDate.ofEpochDay(alarm.date).atTime(alarm.hour, alarm.minute)
+                .atZone(zone).toInstant().toEpochMilli()
+            return if (ms > fromMs && ms > alarm.skipUntil) ms else null
+        }
         val startDate = Instant.ofEpochMilli(fromMs).atZone(zone).toLocalDate()
         for (i in 0..370) {
             val dt = startDate.plusDays(i.toLong()).atTime(alarm.hour, alarm.minute).atZone(zone)
@@ -54,6 +59,10 @@ object AlarmScheduler {
         alarms.filter { it.enabled }
             .mapNotNull { a -> nextTrigger(a, fromMs)?.let { a to it } }
             .minByOrNull { it.second }
+
+    /** Next wake-up alarm, ignoring reminders. */
+    fun nextWake(alarms: List<Alarm>, fromMs: Long = System.currentTimeMillis()): Pair<Alarm, Long>? =
+        nextOverall(alarms.filter { !it.reminder }, fromMs)
 
     fun canExact(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager(ctx).canScheduleExactAlarms()
@@ -103,7 +112,7 @@ object AlarmScheduler {
         val s = Graph.settings.settings.value
         if (!s.bedtimeNudge) return
         val now = System.currentTimeMillis()
-        val next = nextOverall(Graph.alarms.alarms.value.filter { !it.oneShot }, now) ?: return
+        val next = nextWake(Graph.alarms.alarms.value.filter { !it.oneShot }, now) ?: return
         val at = next.second - s.sleepGoalMin * 60_000L - 30 * 60_000L
         if (at <= now + 60_000L) return
         m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
